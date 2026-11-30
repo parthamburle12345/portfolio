@@ -128,7 +128,7 @@ export const PROJECTS: Project[] = [
     highlightMetric: "Automates multi-constraint medicine batch scheduling",
     description: "An algorithmic production management engine built in Django that optimizes complex pharmaceutical recipe compositions, machinery schedules, ingredient inventories, and delivery deadlines.",
     tags: ["Python", "Django", "Resource Optimization", "CSV Pipelines", "PostgreSQL/SQLite", "Scheduling Algorithms"],
-    githubUrl: "https://github.com/parthamburle12345",
+    githubUrl: "https://github.com/parthamburle12345/pharmascheduler",
     architecture: {
       overview: "Pharmaceutical manufacturing facilities face severe scheduling bottlenecks due to shared reactors, cleaning changeover times, and perishable active pharmaceutical ingredients (APIs). PharmaScheduler uses constraint satisfaction algorithms to compute conflict-free production schedules.",
       keyInnovations: [
@@ -157,7 +157,7 @@ export const PROJECTS: Project[] = [
     highlightMetric: "Custom 4x4 Matrix Sliding & Merge Engine",
     description: "A complete standalone desktop implementation of the 2048 puzzle game featuring object-oriented encapsulation, keyboard event dispatchers, dynamic score caching, and win/loss state evaluation.",
     tags: ["Python 3", "Tkinter Canvas", "OOP Design", "Event-Driven Architecture", "Data Structures"],
-    githubUrl: "https://github.com/parthamburle12345",
+    githubUrl: "https://github.com/parthamburle12345/2048-game",
     architecture: {
       overview: "Demonstrates core object-oriented programming principles, event loop listeners, and matrix state transformations in pure Python.",
       keyInnovations: [
