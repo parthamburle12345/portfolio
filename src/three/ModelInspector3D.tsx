@@ -111,34 +111,6 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): THREE.G
       stagePlate.lookAt(0, 0, 0);
       root.add(stagePlate);
     }
-  } else if (modelId === '3d-interactive-portfolio') {
-    // WebGL Gallery Stage Miniature: Central Prism + Architectural Plinth + Camera Orbit Ring
-    const plinth = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.95, 1.05, 0.36, 36),
-      new THREE.MeshStandardMaterial({ color: 0x262320, roughness: 0.6, metalness: 0.35, wireframe })
-    );
-    plinth.position.y = -0.82;
-    root.add(plinth);
-
-    const prism = new THREE.Mesh(new THREE.IcosahedronGeometry(0.66, 0), glassMat);
-    prism.position.y = 0.25;
-    root.add(prism);
-
-    const innerPrism = new THREE.Mesh(new THREE.IcosahedronGeometry(0.38, 0), roseMat);
-    innerPrism.position.y = 0.25;
-    root.add(innerPrism);
-
-    const camTrack = new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.022, 16, 96), goldMat);
-    camTrack.rotation.x = Math.PI / 2.25;
-    camTrack.position.y = 0.15;
-    root.add(camTrack);
-
-    const frameEdges = new THREE.LineSegments(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(1.85, 1.85, 1.85)),
-      new THREE.LineBasicMaterial({ color: 0xd6b88d, transparent: true, opacity: 0.45 })
-    );
-    frameEdges.position.y = 0.12;
-    root.add(frameEdges);
   } else if (modelId === 'pharmascheduler') {
     // Multi-Constraint Scheduling Helix & Batch Nodes
     const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.07, 20, 84), goldMat);

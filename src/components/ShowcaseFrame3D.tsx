@@ -23,7 +23,6 @@ export const ShowcaseFrame3D: React.FC<ShowcaseFrame3DProps> = ({ theme, onSelec
     'siglip-lpformer': 'SigLIP-LPFormer',
     'ai-creative-director': 'AI Creative Director',
     'resume-builder-agent': 'AI Recruitment Agent',
-    '3d-interactive-portfolio': '3D WebGL Portfolio',
     'pharmascheduler': 'PharmaScheduler',
     'systems-2048': '2048 Engine',
   };
