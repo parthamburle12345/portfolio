@@ -1,6 +1,5 @@
 import React, { Suspense, lazy, useState } from 'react';
-import { PERSONAL_INFO, PROJECTS, Project } from '../data/portfolioData';
-import type { ProjectModelId } from '../three/ModelInspector3D';
+import { PERSONAL_INFO, PROJECTS, Project, ProjectModelId } from '../data/portfolioData';
 
 const ModelInspector3D = lazy(() =>
   import('../three/ModelInspector3D').then((m) => ({ default: m.ModelInspector3D }))
@@ -20,9 +19,11 @@ export const ShowcaseFrame3D: React.FC<ShowcaseFrame3DProps> = ({ theme, onSelec
 
   const activeProject = PROJECTS.find((p) => p.id === activeId) ?? PROJECTS[0];
 
-  const shortLabels: Record<string, string> = {
+  const shortLabels: Record<ProjectModelId, string> = {
     'siglip-lpformer': 'SigLIP-LPFormer',
     'ai-creative-director': 'AI Creative Director',
+    'resume-builder-agent': 'AI Recruitment Agent',
+    '3d-interactive-portfolio': '3D WebGL Portfolio',
     'pharmascheduler': 'PharmaScheduler',
     'systems-2048': '2048 Engine',
   };
@@ -30,7 +31,6 @@ export const ShowcaseFrame3D: React.FC<ShowcaseFrame3DProps> = ({ theme, onSelec
   return (
     <div id="studio-lab" className="container showcase-frame-anchor">
       <div className="showcase-frame">
-        {/* Elevated Mini Studio Top Bar */}
         <div className="showcase-topbar">
           <div className="showcase-brand">
             <span className="showcase-serif-title">Parth Amburle</span>
@@ -45,10 +45,10 @@ export const ShowcaseFrame3D: React.FC<ShowcaseFrame3DProps> = ({ theme, onSelec
                 type="button"
                 role="tab"
                 aria-selected={activeId === project.id}
-                onClick={() => setActiveId(project.id as ProjectModelId)}
+                onClick={() => setActiveId(project.id)}
                 className={`showcase-tab ${activeId === project.id ? 'active' : ''}`}
               >
-                {shortLabels[project.id] ?? project.title}
+                {shortLabels[project.id]}
               </button>
             ))}
           </div>
@@ -84,7 +84,6 @@ export const ShowcaseFrame3D: React.FC<ShowcaseFrame3DProps> = ({ theme, onSelec
           </div>
         </div>
 
-        {/* Showcase Body: Left 3D Model Inspector + Right Profile & Project Specs */}
         <div className="showcase-body">
           <div className="showcase-viewport-pane">
             <Suspense
@@ -153,6 +152,17 @@ export const ShowcaseFrame3D: React.FC<ShowcaseFrame3DProps> = ({ theme, onSelec
                 <i className="fa-solid fa-microchip"></i>
                 <span>Inspect Full Architecture</span>
               </button>
+              {activeProject.liveUrl && (
+                <a
+                  href={activeProject.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-secondary"
+                >
+                  <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                  <span>Live Site</span>
+                </a>
+              )}
               <a
                 href={activeProject.githubUrl}
                 target="_blank"

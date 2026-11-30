@@ -11,6 +11,7 @@ export const SkillsSection: React.FC = () => {
 
   const skills: Skill[] = [
     { name: 'CrewAI Multi-Agent', icon: 'fa-solid fa-robot', category: 'ai' },
+    { name: 'LangGraph', icon: 'fa-solid fa-diagram-project', category: 'ai' },
     { name: 'PyTorch', icon: 'fa-solid fa-fire', category: 'ai' },
     { name: 'ElevenLabs API', icon: 'fa-solid fa-wave-square', category: 'ai' },
     { name: 'Prompt Engineering', icon: 'fa-solid fa-wand-magic-sparkles', category: 'ai' },
@@ -25,13 +26,16 @@ export const SkillsSection: React.FC = () => {
     { name: 'Few-Shot Learning', icon: 'fa-solid fa-bullseye', category: 'vision' },
 
     { name: 'Python 3', icon: 'fa-brands fa-python', category: 'languages' },
+    { name: 'TypeScript', icon: 'fa-brands fa-js', category: 'languages' },
     { name: 'Java', icon: 'fa-brands fa-java', category: 'languages' },
     { name: 'C / C++', icon: 'fa-solid fa-code', category: 'languages' },
     { name: 'SQL', icon: 'fa-solid fa-database', category: 'languages' },
 
     { name: 'FastAPI', icon: 'fa-solid fa-bolt', category: 'backend' },
     { name: 'Django', icon: 'fa-solid fa-cube', category: 'backend' },
+    { name: 'PostgreSQL & Redis', icon: 'fa-solid fa-database', category: 'backend' },
 
+    { name: 'Three.js & WebGL', icon: 'fa-solid fa-cube', category: 'tools' },
     { name: 'Git & GitHub', icon: 'fa-brands fa-github', category: 'tools' },
     { name: 'Google Colab Pro', icon: 'fa-solid fa-laptop-code', category: 'tools' },
     { name: 'Tkinter GUI', icon: 'fa-solid fa-window-maximize', category: 'tools' },

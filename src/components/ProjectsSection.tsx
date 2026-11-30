@@ -9,8 +9,12 @@ interface ProjectsSectionProps {
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProject }) => {
   const [activeTab, setActiveTab] = useState<'all' | 'research' | 'systems'>('all');
 
-  const researchProjects = PROJECTS.filter((p) => p.id === 'siglip-lpformer' || p.id === 'pharmascheduler');
-  const systemProjects = PROJECTS.filter((p) => p.id === 'ai-creative-director' || p.id === 'systems-2048');
+  const researchProjects = PROJECTS.filter(
+    (p) => p.category === 'vision' || p.category === 'ml'
+  );
+  const systemProjects = PROJECTS.filter(
+    (p) => p.category === 'agentic' || p.category === 'systems'
+  );
 
   const currentList =
     activeTab === 'all' ? PROJECTS : activeTab === 'research' ? researchProjects : systemProjects;
@@ -22,7 +26,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProjec
           <span className="section-kicker">04 / Selected Systems</span>
           <h2 className="section-title">Projects Showcase</h2>
           <p className="section-subtitle">
-            Toggle between foundational AI research benchmarks and autonomous agentic systems.
+            Toggle between foundational AI research benchmarks and autonomous agentic &amp; WebGL systems.
           </p>
         </div>
 
@@ -33,21 +37,21 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProjec
               className={`tab-btn ${activeTab === 'all' ? 'active' : ''}`}
               onClick={() => setActiveTab('all')}
             >
-              All Builds
+              All Builds ({PROJECTS.length})
             </button>
             <button
               type="button"
               className={`tab-btn ${activeTab === 'research' ? 'active' : ''}`}
               onClick={() => setActiveTab('research')}
             >
-              Research &amp; SOTA Benchmarks
+              Research &amp; SOTA Benchmarks ({researchProjects.length})
             </button>
             <button
               type="button"
               className={`tab-btn ${activeTab === 'systems' ? 'active' : ''}`}
               onClick={() => setActiveTab('systems')}
             >
-              Agentic AI &amp; Systems
+              Agentic AI &amp; Systems ({systemProjects.length})
             </button>
           </div>
         </div>
@@ -82,6 +86,20 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProjec
                   >
                     <i className="fa-solid fa-book-open"></i> Deep Dive
                   </button>
+
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-secondary btn-sm"
+                      style={{ padding: '8px 12px', fontSize: '0.8rem' }}
+                      aria-label={`Open live deployment for ${project.title}`}
+                      title="Open Live Site"
+                    >
+                      <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                    </a>
+                  )}
 
                   <a
                     href={project.githubUrl}

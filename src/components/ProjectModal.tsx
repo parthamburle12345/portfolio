@@ -244,17 +244,32 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
+            gap: 10,
+            flexWrap: 'wrap',
             backgroundColor: 'var(--bg-surface)',
           }}
         >
-          <a
-            href={project.githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-secondary btn-sm"
-          >
-            <i className="fa-brands fa-github"></i> View GitHub Repo
-          </a>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <a
+              href={project.githubUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary btn-sm"
+            >
+              <i className="fa-brands fa-github"></i> View GitHub Repo
+            </a>
+
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary btn-sm"
+              >
+                <i className="fa-solid fa-arrow-up-right-from-square"></i> Live Site
+              </a>
+            )}
+          </div>
 
           <button onClick={onClose} className="btn btn-primary btn-sm">
             Close

@@ -1,8 +1,16 @@
+export type ProjectModelId =
+  | 'siglip-lpformer'
+  | 'ai-creative-director'
+  | 'resume-builder-agent'
+  | '3d-interactive-portfolio'
+  | 'pharmascheduler'
+  | 'systems-2048';
+
 export interface Project {
-  id: string;
+  id: ProjectModelId;
   title: string;
   tagline: string;
-  category: 'agentic' | 'vision' | 'ml';
+  category: 'agentic' | 'vision' | 'ml' | 'systems';
   categoryLabel: string;
   highlightMetric: string;
   description: string;
@@ -112,6 +120,66 @@ export const PROJECTS: Project[] = [
     }
   },
   {
+    id: "resume-builder-agent",
+    title: "Personal AI Recruitment & Job Application Agent",
+    tagline: "Autonomous local-first career manager parsing JDs, tailoring ATS resumes, and scheduling follow-ups",
+    category: "agentic",
+    categoryLabel: "Agentic AI & LLMs",
+    highlightMetric: "Zero-Cost Local Multi-Agent Architecture with HITL Guardrails",
+    description: "An autonomous multi-agent recruitment intelligence platform that extracts job descriptions via encrypted Gmail OAuth, screens recruiter fraud, scores candidate-job fit, generates ATS-compliant LaTeX resumes/cover letters via MiKTeX, and automates WhatsApp interview reminders.",
+    tags: ["LangGraph", "FastAPI", "React", "PostgreSQL", "Redis", "Ollama", "Gemini API", "MiKTeX pdflatex", "WhatsApp Cloud API"],
+    githubUrl: "https://github.com/parthamburle12345",
+    architecture: {
+      overview: "Job hunting typically requires manually sifting through hundreds of emails, matching qualifications, and tailoring resumes to ATS keywords. This system operates as a local-first autonomous agent running on a dual-LLM fallback routing topology (Gemini Flash -> Local Ollama Qwen 2.5) with PostgreSQL state persistence, Redis message caching, and MiKTeX document compilation.",
+      keyInnovations: [
+        "Inbox Intelligence & Fraud Screening: Ingests raw MIME/HTML emails via encrypted Gmail OAuth, uses SHA-256 deduplication, and screens out scam recruiters using LangGraph state machines.",
+        "Profile Matching & Suitability Scoring: Extracts structured JDs and scores candidate alignment against a personal YAML profile across technical proficiencies and location constraints.",
+        "Dynamic ATS LaTeX Compilation: Tailors Jinja-templated LaTeX resumes and 3-paragraph cover letters matching JD keywords, compiled automatically into PDFs via local MiKTeX pdflatex.",
+        "Multi-Turn Recruiter Agent & Reminders: Classifies recruiter replies (interview requests, CTC inquiries), manages approval queues with strict Human-in-the-Loop (HITL) send guards, and triggers 24h WhatsApp interview reminders."
+      ],
+      technicalStack: ["Python 3.12", "FastAPI", "LangGraph", "React 19", "Ollama (Qwen 2.5)", "Gemini Flash", "PostgreSQL 17", "Redis 8", "MiKTeX", "Meta WhatsApp API"],
+      benchmarkOrImpact: "Achieved zero-cost local automation for end-to-end recruitment pipelines with 100% ATS-compliant compilation and strict HITL safety guards.",
+      flow: [
+        "Encrypted Gmail OAuth Sync & MIME Parser",
+        "LangGraph Fraud Screening & JD Keyword Extraction",
+        "Profile Semantic Matching & Suitability Scoring",
+        "Dynamic ATS LaTeX Resume & Cover Letter Customization",
+        "Local MiKTeX PDF Compilation & Dual-LLM Routing",
+        "HITL Approval Queue & WhatsApp Reminder Dispatch"
+      ]
+    }
+  },
+  {
+    id: "3d-interactive-portfolio",
+    title: "Interactive 3D Portfolio & WebGL Engineering Showcase",
+    tagline: "High-performance reactive 3D developer showcase featuring WebGL model inspection and dynamic case studies",
+    category: "systems",
+    categoryLabel: "Frontend & WebGL 3D",
+    highlightMetric: "Hardware-Accelerated WebGL Scenes & 3D Perspective Physics",
+    description: "A modern, high-performance responsive web application built with React 19, TypeScript, Vite, and Three.js. Features interactive 3D hero gallery pedestals, 360° project model inspection, hardened CSP headers, and automated Vercel CI/CD deployments.",
+    tags: ["React 19", "TypeScript", "Three.js", "WebGL", "Vite", "CSS3 3D", "Vercel", "Canvas Confetti"],
+    githubUrl: "https://github.com/parthamburle12345/portfolio",
+    liveUrl: "https://parth-amburle-portfolio.vercel.app/",
+    architecture: {
+      overview: "Engineered to transcend static developer portfolios by integrating hardware-accelerated 3D graphics (Three.js/WebGL) with a strict-typed React architecture. Features recursive GPU geometry/material disposal to prevent WebGL memory leaks, offscreen IntersectionObserver throttling, pointer-tracked 3D card tilt physics, and strict Vercel security headers.",
+      keyInnovations: [
+        "Reactive Three.js Stage & Model Lab: Dual interactive WebGL canvases with mouse parallax, 360° drag-to-orbit inspection, camera preset interpolation, wireframe X-ray mode, and graceful fallback for WebGL-disabled or reduced-motion devices.",
+        "Custom 3D Card Tilt Physics: Pointer-tracked CSS perspective transformations (rotateX/rotateY + radial sheen) implemented directly in React without heavy animation runtime overhead.",
+        "Strict TypeScript & Async Code Splitting: Strict type safety across project schemas and 3D scene modules, with Three.js isolated into an async lazy-loaded chunk via Vite 8 / Rolldown.",
+        "Hardened Production Deployment: Configured Vercel HTTP security headers (CSP, HSTS, X-Frame-Options, nosniff), SPA route rewrites, and immutable asset caching."
+      ],
+      technicalStack: ["React 19", "TypeScript", "Three.js (r187)", "Vite 8", "CSS3 3D Transforms", "Vercel", "Canvas Confetti"],
+      benchmarkOrImpact: "Delivers smooth interactive 3D rendering with zero WebGL memory leaks, strict TypeScript verification, and sub-second chunked loading.",
+      flow: [
+        "Client WebGL & Reduced-Motion Capability Detection",
+        "Lazy-Loaded Three.js Gallery & Lighting Rig Initialization",
+        "Pointer Parallax, Drag-Orbit & Camera Preset Interpolation",
+        "Interactive 360° Model Lab & Pointer-Tracked Tilt3DCard UI",
+        "Architecture Modal Deep Dive & Hardened Contact Dispatch"
+      ]
+    }
+  },
+  {
     id: "pharmascheduler",
     title: "PharmaScheduler: Intelligent Batch Production Scheduler",
     tagline: "Algorithmic resource optimization system for pharmaceutical manufacturing bottlenecks",
@@ -144,7 +212,7 @@ export const PROJECTS: Project[] = [
     id: "systems-2048",
     title: "2048 Desktop Game Engine (OOP / Tkinter)",
     tagline: "Object-oriented desktop game engine engineered in Python with custom canvas state dispatchers",
-    category: "ml",
+    category: "systems",
     categoryLabel: "Core CS & Systems",
     highlightMetric: "Custom 4x4 Matrix Sliding & Merge Engine",
     description: "A complete standalone desktop implementation of the 2048 puzzle game featuring object-oriented encapsulation, keyboard event dispatchers, dynamic score caching, and win/loss state evaluation.",

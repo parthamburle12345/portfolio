@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import type { ProjectModelId } from '../data/portfolioData';
 import { disposeObject3D } from '../three/disposeObject';
 import { isWebGLAvailable, prefersReducedMotion } from '../three/webglSupport';
-
-export type ProjectModelId = 'siglip-lpformer' | 'ai-creative-director' | 'pharmascheduler' | 'systems-2048';
 
 interface ModelInspector3DProps {
   modelId: ProjectModelId;
@@ -88,6 +87,58 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): THREE.G
       orb.name = `agent-orb-${i}`;
       root.add(orb);
     }
+  } else if (modelId === 'resume-builder-agent') {
+    // LangGraph Dual-LLM Recruitment State Machine + Document Nodes
+    const stateCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 0), roseMat);
+    root.add(stateCore);
+
+    const dualRingA = new THREE.Mesh(new THREE.TorusGeometry(1.28, 0.032, 16, 84), goldMat);
+    dualRingA.rotation.set(Math.PI / 3, 0.35, 0);
+    root.add(dualRingA);
+
+    const dualRingB = new THREE.Mesh(new THREE.TorusGeometry(1.28, 0.028, 16, 84), glassMat);
+    dualRingB.rotation.set(-Math.PI / 3, -0.35, 0.4);
+    root.add(dualRingB);
+
+    // 5 Pipeline Stage Nodes (Gmail OAuth, LangGraph Fraud Screen, Fit Score, MiKTeX PDF, HITL Guard)
+    for (let i = 0; i < 5; i++) {
+      const angle = (i * Math.PI * 2) / 5;
+      const stagePlate = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.44, 0.08),
+        i === 4 ? roseMat : i % 2 === 0 ? goldMat : glassMat
+      );
+      stagePlate.position.set(Math.cos(angle) * 1.42, Math.sin(angle * 2) * 0.25, Math.sin(angle) * 1.42);
+      stagePlate.lookAt(0, 0, 0);
+      root.add(stagePlate);
+    }
+  } else if (modelId === '3d-interactive-portfolio') {
+    // WebGL Gallery Stage Miniature: Central Prism + Architectural Plinth + Camera Orbit Ring
+    const plinth = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.95, 1.05, 0.36, 36),
+      new THREE.MeshStandardMaterial({ color: 0x262320, roughness: 0.6, metalness: 0.35, wireframe })
+    );
+    plinth.position.y = -0.82;
+    root.add(plinth);
+
+    const prism = new THREE.Mesh(new THREE.IcosahedronGeometry(0.66, 0), glassMat);
+    prism.position.y = 0.25;
+    root.add(prism);
+
+    const innerPrism = new THREE.Mesh(new THREE.IcosahedronGeometry(0.38, 0), roseMat);
+    innerPrism.position.y = 0.25;
+    root.add(innerPrism);
+
+    const camTrack = new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.022, 16, 96), goldMat);
+    camTrack.rotation.x = Math.PI / 2.25;
+    camTrack.position.y = 0.15;
+    root.add(camTrack);
+
+    const frameEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(1.85, 1.85, 1.85)),
+      new THREE.LineBasicMaterial({ color: 0xd6b88d, transparent: true, opacity: 0.45 })
+    );
+    frameEdges.position.y = 0.12;
+    root.add(frameEdges);
   } else if (modelId === 'pharmascheduler') {
     // Multi-Constraint Scheduling Helix & Batch Nodes
     const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.07, 20, 84), goldMat);
@@ -205,7 +256,6 @@ export const ModelInspector3D: React.FC<ModelInspector3DProps> = ({
     const modelGroup = buildProjectModel(modelId, wireframe);
     scene.add(modelGroup);
 
-    // Subtle Studio Floor Ring
     const floorRing = new THREE.Mesh(
       new THREE.RingGeometry(1.5, 1.56, 64),
       new THREE.MeshBasicMaterial({ color: 0xd6b88d, side: THREE.DoubleSide, transparent: true, opacity: 0.35 })
