@@ -1,7 +1,7 @@
 import React from 'react';
 import { PERSONAL_INFO } from '../data/portfolioData';
 
-export const VinodFooter: React.FC = () => {
+export const Footer: React.FC = () => {
   return (
     <footer className="footer">
       <div className="container footer-content">
@@ -28,7 +28,7 @@ export const VinodFooter: React.FC = () => {
           </a>
           <a
             href={`mailto:${PERSONAL_INFO.email}`}
-            title="Email (parthamburle123@gmail.com)"
+            title={`Email (${PERSONAL_INFO.email})`}
           >
             <i className="fa-solid fa-envelope"></i> Email
           </a>
@@ -37,4 +37,3 @@ export const VinodFooter: React.FC = () => {
     </footer>
   );
 };
-

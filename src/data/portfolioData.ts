@@ -26,16 +26,17 @@ export interface ExperienceItem {
   badge?: string;
   type: 'experience' | 'education' | 'leadership';
   points: string[];
-  skills: string[];
 }
 
-export interface CertificationItem {
+export interface CredentialItem {
+  badgeIcon: string;
+  badgeText: string;
   title: string;
-  issuer: string;
-  score: string;
-  focus: string;
-  badgeColor: string;
+  text: string;
+  stats: Array<{ val: string; lbl: string }>;
 }
+
+const baseUrl = import.meta.env.BASE_URL;
 
 export const PERSONAL_INFO = {
   name: "Parth Prashant Amburle",
@@ -46,17 +47,8 @@ export const PERSONAL_INFO = {
   phone: "+91-9930310987",
   github: "https://github.com/parthamburle12345",
   linkedin: "https://www.linkedin.com/in/parth-amburle-44295331b",
-  resumeUrl: "./Parth_Amburle_Resume.pdf",
-  photoUrl: "./parth-photo.jpg",
-  status: "Available for AI / Founding Engineer Roles",
-  tagline: "Bridging the frontier of Agentic AI, Few-Shot Vision-Language Models, and Scalable Engineering.",
-  bio: "AI/ML Engineer currently pursuing PG-DAI at C-DAC Bangalore and B.E. in Artificial Intelligence & Machine Learning from SIES GST. Research-driven builder specializing in foundation vision-language models, autonomous multi-agent systems, and sample-constrained deep learning pipelines. Grounded in peak operational discipline from the National Cadet Corps (NCC).",
-  metrics: [
-    { label: "SOTA Benchmark Beat", value: "95.8%+", desc: "SigLIP-LPFormer vs MambaHSI on Pavia HSI" },
-    { label: "Few-Shot Scarcity", value: "30-Shot", desc: "Extreme data scarcity deep learning pipeline" },
-    { label: "Autonomous Pipeline", value: "< 3 Min", desc: "Brand brief to ad audio via CrewAI agents" },
-    { label: "All-India CCAT Rank", value: "AIR 1365", desc: "C-DAC PG-DAI Bangalore Selection" },
-  ],
+  resumeUrl: `${baseUrl}Parth_Amburle_Resume.pdf`,
+  photoUrl: `${baseUrl}parth-photo.jpg`,
 };
 
 export const PROJECTS: Project[] = [
@@ -171,7 +163,7 @@ export const PROJECTS: Project[] = [
         "Event Dispatcher (Arrow Key Detection)",
         "Matrix Slide & Merge Evaluation",
         "Random Tile Spawner (2 or 4)",
-        "Canvas Canvas Re-render",
+        "Canvas Re-render",
         "Win/Loss State Check"
       ]
     }
@@ -180,144 +172,98 @@ export const PROJECTS: Project[] = [
 
 export const EXPERIENCES: ExperienceItem[] = [
   {
-    role: "Post Graduate Diploma in Artificial Intelligence (PG-DAI)",
-    organization: "C-DAC Bangalore (Centre for Development of Advanced Computing)",
-    location: "Bangalore, India",
-    period: "August 2024 – Present",
-    badge: "CCAT AIR: 1365",
-    type: "education",
+    period: 'Aug 2024 - Present',
+    role: 'Post Graduate Diploma in AI (PG-DAI)',
+    organization: 'C-DAC Bangalore (Centre for Development of Advanced Computing)',
+    location: 'Bangalore, Karnataka, India',
+    badge: 'Post Graduate Diploma',
+    type: 'education',
     points: [
-      "Secured prestigious admission into C-DAC Bangalore with an All India Rank (AIR) of 1365 in CCAT.",
-      "Undergoing rigorous post-graduate training in Advanced Deep Learning, NLP, Generative AI, MLOps, and High-Performance AI Systems.",
-      "Conducting extensive research and development in Multi-Agent workflows, transformer fine-tuning, and distributed AI inference."
+      'Secured competitive admission into C-DAC Bangalore through the national CCAT examination.',
+      'Undergoing advanced post-graduate specializations in Deep Learning, Generative AI, NLP, and Distributed Computing.',
+      'Actively conducting research into Multi-Agent pipelines, parameter-efficient fine-tuning, and scalable deep learning architectures.',
+      'Investigating Vision-Language models, prompt adaptation, and model quantization for low-latency inference.',
     ],
-    skills: ["Deep Learning", "Generative AI", "NLP", "PyTorch", "Mathematical Statistics", "Distributed AI"]
   },
   {
-    role: "Machine Learning & Data Science Intern",
-    organization: "DARPin Dynamics",
-    location: "Remote / India",
-    period: "Aug 2024 – Sep 2024",
-    badge: "Industry Internship",
-    type: "experience",
+    period: 'Aug 2024 - Sep 2024',
+    role: 'Machine Learning & Data Science Intern',
+    organization: 'DARPin Dynamics',
+    location: 'Remote / India',
+    badge: 'Industry Internship',
+    type: 'experience',
     points: [
-      "Conducted extensive technical research and algorithmic data extraction to scrape, mine, and clean domain-specific corpora.",
-      "Executed end-to-end data engineering workflows including anomaly detection, normalization, and automated preprocessing for ML model readiness.",
-      "Collaborated with senior engineers on benchmarking data ingestion throughput and exploratory modeling."
+      'Conducted technical research and algorithmic data extraction to scrape, mine, and curate domain-specific corpora.',
+      'Executed end-to-end data engineering workflows including anomaly detection, feature extraction, and automated preprocessing for ML model readiness.',
+      'Collaborated on data pipeline throughput optimization and exploratory predictive modeling.',
     ],
-    skills: ["Python", "Data Mining", "Data Preprocessing", "Feature Engineering", "Scikit-Learn", "Pandas"]
   },
   {
-    role: "B.E. in Artificial Intelligence & Machine Learning",
-    organization: "SIES Graduate School of Technology",
-    location: "Navi Mumbai, India",
-    period: "2022 – 2026",
-    badge: "CGPA: 7.40 / 10",
-    type: "education",
+    period: '2022 - 2026',
+    role: 'B.E. in Artificial Intelligence & Machine Learning',
+    organization: 'SIES Graduate School of Technology',
+    location: 'Navi Mumbai, Maharashtra, India',
+    badge: 'Degree: B.E. AIML',
+    type: 'education',
     points: [
-      "Specialized in Artificial Intelligence, Deep Learning, Vision Transformers, and Multi-Agent Systems.",
-      "Mentored by Dr. Arundhati Das on novel Hyperspectral Image Classification research using SigLIP-LPFormer.",
-      "Engineered multiple production-grade systems including AI Creative Director, PharmaScheduler, and interactive software tools."
+      'Specialized in Artificial Intelligence, Deep Learning, Vision Transformers, and Multi-Agent Architectures.',
+      'Mentored by Dr. Arundhati Das on novel Hyperspectral Image Classification research.',
+      'Engineered complete production-grade systems including autonomous multi-agent pipelines and algorithmic schedulers.',
     ],
-    skills: ["AI/ML Core", "PyTorch", "Computer Vision", "Algorithms & Data Structures", "Software Engineering", "Mathematics"]
   },
   {
-    role: "Former Cadet — National Cadet Corps (NCC)",
-    organization: "National Cadet Corps (NCC)",
-    location: "Maharashtra, India",
-    period: "Disciplined Leadership Training",
-    badge: "Discipline & Command",
-    type: "leadership",
+    period: 'Disciplined Leadership Training',
+    role: 'Former Cadet — National Cadet Corps (NCC)',
+    organization: 'National Cadet Corps (NCC)',
+    location: 'Maharashtra, India',
+    badge: 'Discipline & Command',
+    type: 'leadership',
     points: [
-      "Instilled rigorous discipline, high-stakes crisis response, operational precision, and team command under physical and mental pressure.",
-      "Carried forward standard operating procedures (SOP), systematic execution, and resilient problem-solving into software engineering and AI research."
+      'Instilled peak operational discipline, high-stakes decision making, and standard operating procedure (SOP) compliance.',
+      'Carried forward military-grade mental stamina, strategic planning, and team leadership directly into engineering execution and research rigor.',
     ],
-    skills: ["Operational Discipline", "Team Command", "Crisis Management", "Resilience", "Strategic Planning"]
-  }
+  },
 ];
 
-export const CERTIFICATIONS: CertificationItem[] = [
+export const CREDENTIALS: CredentialItem[] = [
   {
-    title: "Machine Learning Masterclass",
-    issuer: "Udemy",
-    score: "Score: 100 / 100",
-    focus: "Supervised & Unsupervised Learning, Optimization, Loss Formulations, Data Pipelines",
-    badgeColor: "border-emerald-500/30 text-emerald-400 bg-emerald-500/10"
+    badgeIcon: 'fa-solid fa-certificate',
+    badgeText: 'Udemy Certified',
+    title: 'Machine Learning Specialization',
+    text: 'Comprehensive mastery covering Supervised Learning, Unsupervised Clustering, Optimization, Loss Formulations, and production Data Science workflows.',
+    stats: [
+      { val: 'Verified', lbl: 'Credential Status' },
+      { val: 'Mastery', lbl: 'Coursework Scope' },
+    ],
   },
   {
-    title: "Artificial Intelligence in Industrial & Management Engineering",
-    issuer: "NPTEL — IIT Kanpur",
-    score: "Score: 69 / 100 (Elite)",
-    focus: "Operations Management, Decision Support Systems, Heuristic Search & Industrial Optimization",
-    badgeColor: "border-orange-500/30 text-orange-400 bg-orange-500/10"
+    badgeIcon: 'fa-solid fa-award',
+    badgeText: 'IIT Kanpur — NPTEL',
+    title: 'AI in Industrial & Management Engineering',
+    text: 'Rigorous engineering examination evaluated by IIT Kanpur, focused on Operations Management, Decision Support Systems, Heuristic Search, and Industrial Optimization.',
+    stats: [
+      { val: 'Elite Grade', lbl: 'Classification' },
+      { val: 'IIT Kanpur', lbl: 'Evaluating Institute' },
+    ],
   },
   {
-    title: "Data Analytics with Python",
-    issuer: "NPTEL — IIT Roorkee",
-    score: "Score: 51 / 100",
-    focus: "Statistical Inference, Probability Distributions, Data Visualization, NumPy & Pandas",
-    badgeColor: "border-cyan-500/30 text-cyan-400 bg-cyan-500/10"
-  }
+    badgeIcon: 'fa-solid fa-graduation-cap',
+    badgeText: 'IIT Roorkee — NPTEL',
+    title: 'Data Analytics with Python',
+    text: 'Rigorous analytical examination evaluated by IIT Roorkee, covering Descriptive Statistics, Statistical Inference, Probability Distributions, and numerical libraries.',
+    stats: [
+      { val: 'Certified', lbl: 'Classification' },
+      { val: 'IIT Roorkee', lbl: 'Evaluating Institute' },
+    ],
+  },
+  {
+    badgeIcon: 'fa-solid fa-building-columns',
+    badgeText: 'University Degree',
+    title: 'B.E. in Artificial Intelligence & Machine Learning',
+    text: 'SIES Graduate School of Technology, with strong preparatory foundations from Mahatma Phule College and Changu Kana Thakur.',
+    stats: [
+      { val: 'B.E. AIML', lbl: 'Degree Specialization' },
+      { val: 'Graduating 2026', lbl: 'Academic Status' },
+    ],
+  },
 ];
-
-export const TERMINAL_COMMANDS: Record<string, string> = {
-  help: `Available commands:
-  - whoami       : Brief overview of Parth Amburle
-  - skills       : Core technical capabilities and stack
-  - projects     : Key engineering and research projects
-  - research     : SigLIP-LPFormer HSI breakthrough details
-  - agentic      : AI Creative Director multi-agent architecture
-  - experience   : Professional history, C-DAC, and education
-  - contact      : Email, LinkedIn, GitHub connection links
-  - ncc          : National Cadet Corps background
-  - clear        : Clear the terminal console`,
-
-  whoami: `PARTH PRASHANT AMBURLE
---------------------------------------------------
-Role       : AI/ML Engineer & Systems Builder
-Current    : C-DAC Bangalore PG-DAI (AIR: 1365) & SIES GST AIML
-Focus      : Agentic AI Systems, Vision-Language Remote Sensing
-Location   : Bangalore / Mumbai, India
-Philosophy : Military-grade discipline (NCC) coupled with relentless AI research.`,
-
-  skills: `CORE TECH STACK:
-- AI & LLMs   : CrewAI, Multi-Agent Orchestration, Prompt Engineering, ElevenLabs
-- Vision & DL : PyTorch, SigLIP, Vision Transformers, CLIP, Few-Shot HSI
-- Languages   : Python, Java, C, C++, SQL
-- Backend     : FastAPI, Django`,
-
-  projects: `FEATURED BUILDS:
-1. SigLIP-LPFormer     -> SOTA Hyperspectral Classifier (beat MambaHSI with 30-shot)
-2. AI Creative Director -> Autonomous 4-Agent Commercial Audio Studio (<3 min)
-3. PharmaScheduler      -> Industrial Medicine Batch Production Optimizer
-4. 2048 Desktop Engine  -> Pure Python OOP & Canvas Event Dispatcher`,
-
-  research: `SIGLIP-LPFORMER RESEARCH HIGHLIGHTS:
-- Problem: Hyperspectral land-cover classification with extreme data scarcity (30 samples/class).
-- Solution: Engineered 311 spectral channels (102 gradient derivatives, NDVI, SAVI) into SigLIP vision-language embeddings.
-- Result: Surpassed SOTA MambaHSI benchmark (95.80% OA) on Pavia University dataset.`,
-
-  agentic: `AI CREATIVE DIRECTOR PIPELINE:
-- 4-Agent Synchronized Crew (CrewAI):
-  1. Script Writer (Cultural & linguistic copywriting)
-  2. Style Director (Acoustic & tone steering via JSON schema)
-  3. Voice Producer (ElevenLabs neural voice rendering)
-  4. Audio Mixer (Cinematic SFX, background ducking, master MP3)
-- Turnaround: < 3 minutes vs 4 agency business days.`,
-
-  experience: `JOURNEY & MILESTONES:
-- C-DAC Bangalore: PG-DAI August Batch (CCAT AIR: 1365)
-- DARPin Dynamics: ML & Data Science Intern (Aug-Sep 2024)
-- SIES GST: B.E. in AIML (2022-2026, CGPA: 7.40)
-- National Cadet Corps (NCC): Discipline, leadership & high-stakes execution.`,
-
-  contact: `DIRECT CONTACT:
-- Email    : parthamburle123@gmail.com
-- Phone    : +91-9930310987
-- LinkedIn : https://www.linkedin.com/in/parth-amburle-44295331b
-- GitHub   : https://github.com/parthamburle12345
-- Location : Bangalore / Panvel, Maharashtra`,
-
-  ncc: `NATIONAL CADET CORPS (NCC):
-Former Cadet. Developed rigorous personal discipline, adherence to standard operating procedures, team command, and psychological stamina under demanding circumstances. This operational mindset directly informs high-reliability software engineering.`
-};

@@ -1,120 +1,188 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import confetti from 'canvas-confetti';
 
-interface VinodContactProps {
+interface ContactSectionProps {
   onShowToast: (msg: string) => void;
 }
 
-export const VinodContact: React.FC<VinodContactProps> = ({ onShowToast }) => {
+const COOLDOWN_MS = 10_000;
+const COOLDOWN_STORAGE_KEY = 'portfolio_contact_last_sent';
+const REQUEST_TIMEOUT_MS = 10_000;
+
+function stripControlChars(value: string, allowNewlines = false): string {
+  return Array.from(value)
+    .filter((ch) => {
+      const code = ch.charCodeAt(0);
+      if (code === 127) return false;
+      if (code < 32) {
+        return allowNewlines && (ch === '\n' || ch === '\t');
+      }
+      return true;
+    })
+    .join('');
+}
+
+export const ContactSection: React.FC<ContactSectionProps> = ({ onShowToast }) => {
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
   const [honeypot, setHoneypot] = useState('');
   const [copied, setCopied] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [sendSuccess, setSendSuccess] = useState(false);
-  const [lastSubmissionTime, setLastSubmissionTime] = useState<number>(0);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [fallbackMailto, setFallbackMailto] = useState<string | null>(null);
 
-  const handleCopyEmail = (e: React.MouseEvent) => {
+  const lastSubmissionRef = useRef<number>(0);
+  const copyTimerRef = useRef<number | null>(null);
+  const successTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(COOLDOWN_STORAGE_KEY);
+      if (saved) {
+        const parsed = Number(saved);
+        if (Number.isFinite(parsed)) lastSubmissionRef.current = parsed;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+
+    return () => {
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      if (successTimerRef.current) window.clearTimeout(successTimerRef.current);
+    };
+  }, []);
+
+  const handleCopyEmail = async (e: React.MouseEvent) => {
     e.preventDefault();
-    navigator.clipboard.writeText(PERSONAL_INFO.email);
-    setCopied(true);
-    onShowToast(`Copied ${PERSONAL_INFO.email} to clipboard!`);
-    confetti({
-      particleCount: 30,
-      spread: 50,
-      origin: { y: 0.7, x: 0.3 },
-      colors: ['#f472b6', '#fda4af', '#ffffff']
-    });
-    setTimeout(() => setCopied(false), 2200);
+    try {
+      await navigator.clipboard.writeText(PERSONAL_INFO.email);
+      setCopied(true);
+      onShowToast(`Copied ${PERSONAL_INFO.email} to clipboard!`);
+      confetti({
+        particleCount: 30,
+        spread: 50,
+        origin: { y: 0.7, x: 0.3 },
+        colors: ['#f472b6', '#d6b88d', '#ffffff']
+      });
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      onShowToast(`Clipboard unavailable. Email: ${PERSONAL_INFO.email}`);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSendError(null);
+    setFallbackMailto(null);
 
-    // Security Defense 1: Bot Honeypot Check (Silently drop bot submissions)
-    if (honeypot) {
+    if (honeypot.trim()) {
       setSendSuccess(true);
       return;
     }
 
-    // Security Defense 2: Client-side Rate Limiting (10 second cooldown)
     const now = Date.now();
-    if (now - lastSubmissionTime < 10000) {
-      onShowToast("Please wait a moment before sending another message.");
+    if (now - lastSubmissionRef.current < COOLDOWN_MS) {
+      onShowToast('Please wait a moment before sending another message.');
       return;
     }
 
-    // Security Defense 3: Email format validation
+    const sanitizedName = stripControlChars(formData.name).trim().slice(0, 100);
+    const trimmedEmail = stripControlChars(formData.email).trim().slice(0, 100);
+    const sanitizedSubject = stripControlChars(formData.subject).trim().slice(0, 150);
+    const sanitizedMessage = stripControlChars(formData.message.replace(/\r\n?/g, '\n'), true).trim().slice(0, 3000);
+
+    if (!sanitizedName) {
+      onShowToast('Please enter your name.');
+      return;
+    }
+
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-    const trimmedEmail = formData.email.trim();
     if (!emailRegex.test(trimmedEmail)) {
-      onShowToast("Please enter a valid email address.");
+      onShowToast('Please enter a valid email address.');
       return;
     }
 
-    if (!formData.message.trim()) {
-      onShowToast("Please enter a message.");
+    if (!sanitizedSubject) {
+      onShowToast('Please enter a subject.');
       return;
     }
 
-    // Security Defense 4: CRLF sanitization & length bounding
-    const sanitizedName = formData.name.replace(/[\r\n]/g, '').trim().slice(0, 100);
-    const sanitizedEmail = trimmedEmail.replace(/[\r\n]/g, '').slice(0, 100);
-    const sanitizedSubject = (formData.subject || "Portfolio Contact Inquiry").replace(/[\r\n]/g, '').trim().slice(0, 150);
-    const sanitizedMessage = formData.message.trim().slice(0, 3000);
+    if (!sanitizedMessage) {
+      onShowToast('Please enter a message.');
+      return;
+    }
 
     setIsSending(true);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
-      // Send directly to Parth's email via FormSubmit AJAX service
       const res = await fetch(`https://formsubmit.co/ajax/${PERSONAL_INFO.email}`, {
-        method: "POST",
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
         },
+        signal: controller.signal,
         body: JSON.stringify({
           Name: sanitizedName,
-          Email: sanitizedEmail,
+          Email: trimmedEmail,
           Subject: sanitizedSubject,
           Message: sanitizedMessage,
-          _subject: `Portfolio Inquiry from ${sanitizedName || 'Visitor'}`,
+          _subject: `Portfolio Inquiry from ${sanitizedName}`,
           _template: 'table',
-          _honey: '' // FormSubmit server-side bot protection
-        })
+          _honey: '',
+        }),
       });
 
-      if (res.ok) {
-        setSendSuccess(true);
-        setLastSubmissionTime(Date.now());
-        confetti({
-          particleCount: 45,
-          spread: 60,
-          origin: { y: 0.6, x: 0.5 },
-          colors: ['#f472b6', '#fb7185', '#38bdf8']
-        });
-        onShowToast(`Message sent successfully to ${PERSONAL_INFO.email}!`);
-        setFormData({ name: '', email: '', subject: '', message: '' });
-      } else {
-        throw new Error("Direct send failed");
+      const payload = (await res.json().catch(() => null)) as { success?: boolean | string; message?: string } | null;
+      const apiRejected = payload && (payload.success === false || payload.success === 'false');
+
+      if (!res.ok || apiRejected) {
+        throw new Error(payload?.message || 'Direct mail relay rejected the request.');
       }
-    } catch (err) {
-      // Fallback: Launch mail client with prefilled details
-      onShowToast("Opening your email client as fallback...");
+
+      const sentAt = Date.now();
+      lastSubmissionRef.current = sentAt;
+      try {
+        sessionStorage.setItem(COOLDOWN_STORAGE_KEY, String(sentAt));
+      } catch {
+        // Ignore storage access errors
+      }
+
+      setSendSuccess(true);
+      if (successTimerRef.current) window.clearTimeout(successTimerRef.current);
+      successTimerRef.current = window.setTimeout(() => setSendSuccess(false), 6000);
+
+      confetti({
+        particleCount: 45,
+        spread: 60,
+        origin: { y: 0.6, x: 0.5 },
+        colors: ['#f472b6', '#d6b88d', '#ffffff'],
+      });
+      onShowToast(`Message sent successfully to ${PERSONAL_INFO.email}!`);
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    } catch {
       const subject = encodeURIComponent(sanitizedSubject);
-      const body = encodeURIComponent(`From: ${sanitizedName} (${sanitizedEmail})\n\n${sanitizedMessage}`);
-      window.location.href = `mailto:${PERSONAL_INFO.email}?subject=${subject}&body=${body}`;
+      const body = encodeURIComponent(`From: ${sanitizedName} (${trimmedEmail})\n\n${sanitizedMessage}`);
+      const mailtoHref = `mailto:${PERSONAL_INFO.email}?subject=${subject}&body=${body}`;
+      setFallbackMailto(mailtoHref);
+      setSendError('Direct delivery is temporarily unavailable. Use your email client below to send directly.');
+      onShowToast('Opening your email client as fallback...');
+      window.location.href = mailtoHref;
     } finally {
+      window.clearTimeout(timeoutId);
       setIsSending(false);
-      setTimeout(() => setSendSuccess(false), 6000);
     }
   };
 
   return (
     <section id="contact" className="section contact-section">
       <div className="container">
-        
         <div className="section-header">
+          <span className="section-kicker">06 / Direct Inquiry</span>
           <h2 className="section-title">Get In Touch</h2>
           <p className="section-subtitle">
             Interested in discussing an AI research role, building autonomous multi-agent pipelines, or technical consultation? Drop a line.
@@ -122,8 +190,6 @@ export const VinodContact: React.FC<VinodContactProps> = ({ onShowToast }) => {
         </div>
 
         <div className="contact-grid">
-          
-          {/* Left: Contact Info Panel */}
           <div className="contact-info-panel glass-card">
             <h3 className="panel-title">Contact Details</h3>
             <p className="panel-text">
@@ -131,7 +197,6 @@ export const VinodContact: React.FC<VinodContactProps> = ({ onShowToast }) => {
             </p>
 
             <div className="panel-links">
-              {/* Email */}
               <a
                 href={`mailto:${PERSONAL_INFO.email}`}
                 className="panel-link-item"
@@ -146,7 +211,6 @@ export const VinodContact: React.FC<VinodContactProps> = ({ onShowToast }) => {
                 </div>
               </a>
 
-              {/* Copy Email Button */}
               <button
                 type="button"
                 onClick={handleCopyEmail}
@@ -157,7 +221,6 @@ export const VinodContact: React.FC<VinodContactProps> = ({ onShowToast }) => {
                 <span>{copied ? 'Copied to Clipboard!' : 'Copy Email Address'}</span>
               </button>
 
-              {/* LinkedIn */}
               <a
                 href={PERSONAL_INFO.linkedin}
                 target="_blank"
@@ -174,7 +237,6 @@ export const VinodContact: React.FC<VinodContactProps> = ({ onShowToast }) => {
                 </div>
               </a>
 
-              {/* GitHub */}
               <a
                 href={PERSONAL_INFO.github}
                 target="_blank"
@@ -191,7 +253,6 @@ export const VinodContact: React.FC<VinodContactProps> = ({ onShowToast }) => {
                 </div>
               </a>
 
-              {/* Phone */}
               <a href={`tel:${PERSONAL_INFO.phone}`} className="panel-link-item">
                 <div className="link-icon">
                   <i className="fa-solid fa-phone"></i>
@@ -202,7 +263,6 @@ export const VinodContact: React.FC<VinodContactProps> = ({ onShowToast }) => {
                 </div>
               </a>
 
-              {/* Location */}
               <div className="panel-link-item">
                 <div className="link-icon">
                   <i className="fa-solid fa-location-dot"></i>
@@ -223,15 +283,13 @@ export const VinodContact: React.FC<VinodContactProps> = ({ onShowToast }) => {
                 <i className="fa-solid fa-file-pdf"></i> Download PDF Resume
               </a>
             </div>
-
           </div>
 
-          {/* Right: Contact Form Panel */}
           <div className="contact-form-panel glass-card">
             <form id="profile-contact-form" onSubmit={handleSubmit}>
-              
               {sendSuccess && (
                 <div
+                  role="status"
                   style={{
                     padding: '12px 16px',
                     borderRadius: 'var(--border-radius-sm)',
@@ -242,7 +300,7 @@ export const VinodContact: React.FC<VinodContactProps> = ({ onShowToast }) => {
                     marginBottom: 16,
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 8
+                    gap: 8,
                   }}
                 >
                   <i className="fa-solid fa-circle-check"></i>
@@ -250,7 +308,35 @@ export const VinodContact: React.FC<VinodContactProps> = ({ onShowToast }) => {
                 </div>
               )}
 
-              {/* Security Honeypot: Hidden from human users, traps spam bots */}
+              {sendError && (
+                <div
+                  role="alert"
+                  style={{
+                    padding: '12px 16px',
+                    borderRadius: 'var(--border-radius-sm)',
+                    backgroundColor: 'rgba(239, 68, 68, 0.12)',
+                    border: '1px solid rgba(239, 68, 68, 0.35)',
+                    color: '#f87171',
+                    fontSize: '0.88rem',
+                    marginBottom: 16,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8,
+                  }}
+                >
+                  <span>{sendError}</span>
+                  {fallbackMailto && (
+                    <a
+                      href={fallbackMailto}
+                      className="btn btn-secondary btn-sm"
+                      style={{ alignSelf: 'flex-start' }}
+                    >
+                      <i className="fa-solid fa-envelope"></i> Open Email Client
+                    </a>
+                  )}
+                </div>
+              )}
+
               <input
                 type="text"
                 name="_honey"
@@ -321,14 +407,11 @@ export const VinodContact: React.FC<VinodContactProps> = ({ onShowToast }) => {
                 style={{ opacity: isSending ? 0.7 : 1, cursor: isSending ? 'wait' : 'pointer' }}
               >
                 <i className={`fa-solid ${isSending ? 'fa-spinner fa-spin' : 'fa-paper-plane'}`}></i>
-                <span>{isSending ? 'Sending to Parth\'s Email...' : 'Send Message'}</span>
+                <span>{isSending ? "Sending to Parth's Email..." : 'Send Message'}</span>
               </button>
-
             </form>
           </div>
-
         </div>
-
       </div>
     </section>
   );

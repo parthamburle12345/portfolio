@@ -1,55 +1,62 @@
 import React, { useState } from 'react';
 import { PROJECTS, Project } from '../data/portfolioData';
+import { Tilt3DCard } from './Tilt3DCard';
 
-interface VinodProjectsProps {
+interface ProjectsSectionProps {
   onSelectProject: (project: Project) => void;
 }
 
-export const VinodProjects: React.FC<VinodProjectsProps> = ({ onSelectProject }) => {
-  const [activeTab, setActiveTab] = useState<'research' | 'systems'>('research');
+export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onSelectProject }) => {
+  const [activeTab, setActiveTab] = useState<'all' | 'research' | 'systems'>('all');
 
   const researchProjects = PROJECTS.filter((p) => p.id === 'siglip-lpformer' || p.id === 'pharmascheduler');
   const systemProjects = PROJECTS.filter((p) => p.id === 'ai-creative-director' || p.id === 'systems-2048');
 
-  const currentList = activeTab === 'research' ? researchProjects : systemProjects;
+  const currentList =
+    activeTab === 'all' ? PROJECTS : activeTab === 'research' ? researchProjects : systemProjects;
 
   return (
     <section id="projects" className="section projects-section">
       <div className="container">
-        
         <div className="section-header">
+          <span className="section-kicker">04 / Selected Systems</span>
           <h2 className="section-title">Projects Showcase</h2>
           <p className="section-subtitle">
             Toggle between foundational AI research benchmarks and autonomous agentic systems.
           </p>
         </div>
 
-        {/* Tab Buttons matching vinod.co */}
         <div className="tabs-wrapper">
           <div className="tab-buttons">
             <button
+              type="button"
+              className={`tab-btn ${activeTab === 'all' ? 'active' : ''}`}
+              onClick={() => setActiveTab('all')}
+            >
+              All Builds
+            </button>
+            <button
+              type="button"
               className={`tab-btn ${activeTab === 'research' ? 'active' : ''}`}
               onClick={() => setActiveTab('research')}
             >
-              Research & SOTA Benchmarks
+              Research &amp; SOTA Benchmarks
             </button>
             <button
+              type="button"
               className={`tab-btn ${activeTab === 'systems' ? 'active' : ''}`}
               onClick={() => setActiveTab('systems')}
             >
-              Agentic AI & Systems
+              Agentic AI &amp; Systems
             </button>
           </div>
         </div>
 
-        {/* Grid Projects */}
         <div className="grid-projects" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
           {currentList.map((project) => (
-            <div key={project.id} className="project-card glass-card hover-glow">
+            <Tilt3DCard key={project.id} className="project-card glass-card hover-glow">
               <div className="project-info">
-                <span className="project-period">
-                  ★ {project.highlightMetric}
-                </span>
+                <span className="project-period">★ {project.highlightMetric}</span>
 
                 <h3 className="project-name">{project.title}</h3>
 
@@ -66,9 +73,9 @@ export const VinodProjects: React.FC<VinodProjectsProps> = ({ onSelectProject })
                   ))}
                 </div>
 
-                {/* Project Card Action Row */}
                 <div style={{ marginTop: 'auto', paddingTop: 16, display: 'flex', gap: 10, alignItems: 'center' }}>
                   <button
+                    type="button"
                     onClick={() => onSelectProject(project)}
                     className="btn btn-secondary btn-sm"
                     style={{ flex: 1, padding: '8px 12px', fontSize: '0.8rem' }}
@@ -82,17 +89,16 @@ export const VinodProjects: React.FC<VinodProjectsProps> = ({ onSelectProject })
                     rel="noopener noreferrer"
                     className="btn btn-secondary btn-sm"
                     style={{ padding: '8px 12px', fontSize: '0.8rem' }}
+                    aria-label={`View ${project.title} on GitHub`}
                     title="View Source on GitHub"
                   >
                     <i className="fa-brands fa-github"></i>
                   </a>
                 </div>
-
               </div>
-            </div>
+            </Tilt3DCard>
           ))}
         </div>
-
       </div>
     </section>
   );

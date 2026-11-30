@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Project } from '../data/portfolioData';
 
 interface ProjectModalProps {
@@ -7,10 +7,30 @@ interface ProjectModalProps {
 }
 
 export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
+  useEffect(() => {
+    if (!project) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [project, onClose]);
+
   if (!project) return null;
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="project-modal-title"
       style={{
         position: 'fixed',
         inset: 0,
@@ -71,7 +91,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                 ★ {project.highlightMetric}
               </span>
             </div>
-            <h2 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+            <h2 id="project-modal-title" style={{ fontFamily: 'var(--font-heading)', fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-primary)' }}>
               {project.title}
             </h2>
             <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: 4 }}>
@@ -82,7 +102,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
           <button
             onClick={onClose}
             className="icon-btn"
-            style={{ width: 36, height: 36, borderRadius: 'var(--border-radius-sm)' }}
+            style={{ width: 36, height: 36, borderRadius: 'var(--border-radius-sm)', flexShrink: 0 }}
             aria-label="Close modal"
           >
             <i className="fa-solid fa-xmark"></i>
@@ -91,11 +111,10 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
 
         {/* Modal Body */}
         <div style={{ padding: '24px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
-          
           {/* Architecture Overview */}
           <div>
             <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '0.95rem', fontWeight: 700, color: 'var(--primary)', textTransform: 'uppercase', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <i className="fa-solid fa-microchip"></i> System & Mathematical Architecture
+              <i className="fa-solid fa-microchip"></i> System &amp; Mathematical Architecture
             </h3>
             <p style={{ fontSize: '0.92rem', color: 'var(--text-secondary)', lineHeight: 1.6, padding: '12px 16px', background: 'var(--bg-surface)', borderRadius: 'var(--border-radius-md)', border: '1px solid var(--border-color)' }}>
               {project.architecture.overview}
@@ -105,7 +124,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
           {/* Key Innovations */}
           <div>
             <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '0.95rem', fontWeight: 700, color: 'var(--color-pink)', textTransform: 'uppercase', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}>
-              <i className="fa-solid fa-bolt"></i> Core Innovations & Technical Highlights
+              <i className="fa-solid fa-bolt"></i> Core Innovations &amp; Technical Highlights
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {project.architecture.keyInnovations.map((item, idx) => (
@@ -164,6 +183,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
                       justifyContent: 'center',
                       fontWeight: 700,
                       fontSize: '0.75rem',
+                      flexShrink: 0,
                     }}
                   >
                     {idx + 1}
@@ -214,7 +234,6 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
               ))}
             </div>
           </div>
-
         </div>
 
         {/* Modal Footer */}
@@ -241,7 +260,6 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
             Close
           </button>
         </div>
-
       </div>
     </div>
   );

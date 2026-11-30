@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { VinodNavbar } from './components/VinodNavbar';
-import { VinodHero } from './components/VinodHero';
-import { VinodSpecialties } from './components/VinodSpecialties';
-import { VinodSkills } from './components/VinodSkills';
-import { VinodExperience } from './components/VinodExperience';
-import { VinodProjects } from './components/VinodProjects';
-import { VinodPublications } from './components/VinodPublications';
-import { VinodContact } from './components/VinodContact';
-import { VinodFooter } from './components/VinodFooter';
+import { useState, useEffect, useCallback } from 'react';
+import { Navbar } from './components/Navbar';
+import { Hero3D } from './components/Hero3D';
+import { SpecialtiesSection } from './components/SpecialtiesSection';
+import { SkillsSection } from './components/SkillsSection';
+import { ExperienceSection } from './components/ExperienceSection';
+import { ProjectsSection } from './components/ProjectsSection';
+import { CredentialsSection } from './components/CredentialsSection';
+import { ContactSection } from './components/ContactSection';
+import { Footer } from './components/Footer';
 import { ProjectModal } from './components/ProjectModal';
 import { Toast } from './components/Toast';
 import { Project } from './data/portfolioData';
@@ -17,61 +17,74 @@ export function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Sync theme attribute with document.documentElement
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') as 'dark' | 'light' | null;
-    const initialTheme = savedTheme || 'dark';
-    setTheme(initialTheme);
-    document.documentElement.setAttribute('data-theme', initialTheme);
+    try {
+      const savedTheme = localStorage.getItem('theme');
+      const initialTheme = savedTheme === 'light' ? 'light' : 'dark';
+      setTheme(initialTheme);
+      document.documentElement.setAttribute('data-theme', initialTheme);
+    } catch {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
   }, []);
 
   const toggleTheme = () => {
     const newTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(newTheme);
     document.documentElement.setAttribute('data-theme', newTheme);
-    localStorage.setItem('theme', newTheme);
+    try {
+      localStorage.setItem('theme', newTheme);
+    } catch {
+      // Ignore storage errors in restricted browsing contexts
+    }
   };
 
-  const handleShowToast = (msg: string) => {
+  const handleShowToast = useCallback((msg: string) => {
     setToastMessage(msg);
-  };
+  }, []);
+
+  const handleCloseToast = useCallback(() => {
+    setToastMessage(null);
+  }, []);
+
+  const handleCloseModal = useCallback(() => {
+    setSelectedProject(null);
+  }, []);
 
   return (
     <>
-      {/* Ambient Background Accent Glows in Lite Pink */}
-      <div className="glow-container">
+      {/* Ambient Background Gallery Glows */}
+      <div className="glow-container" aria-hidden="true">
         <div className="glow-orb orb-1"></div>
         <div className="glow-orb orb-2"></div>
         <div className="glow-orb orb-3"></div>
       </div>
 
-      {/* Header & Navigation */}
-      <VinodNavbar theme={theme} onToggleTheme={toggleTheme} />
+      <Navbar theme={theme} onToggleTheme={toggleTheme} />
 
-      {/* Main Content Sections */}
       <main className="main-content">
-        <VinodHero />
-        <VinodSpecialties />
-        <VinodSkills />
-        <VinodExperience />
-        <VinodProjects onSelectProject={(project) => setSelectedProject(project)} />
-        <VinodPublications />
-        <VinodContact onShowToast={handleShowToast} />
+        <Hero3D
+          theme={theme}
+          onSelectProject={(project) => setSelectedProject(project)}
+        />
+        <SpecialtiesSection />
+        <SkillsSection />
+        <ExperienceSection />
+        <ProjectsSection onSelectProject={(project) => setSelectedProject(project)} />
+        <CredentialsSection />
+        <ContactSection onShowToast={handleShowToast} />
       </main>
 
-      {/* Footer */}
-      <VinodFooter />
+      <Footer />
 
-      {/* Project Architecture Deep Dive Modal */}
       <ProjectModal
         project={selectedProject}
-        onClose={() => setSelectedProject(null)}
+        onClose={handleCloseModal}
       />
 
-      {/* Celebratory Notification Toast */}
       <Toast
         message={toastMessage}
-        onClose={() => setToastMessage(null)}
+        onClose={handleCloseToast}
       />
     </>
   );

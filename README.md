@@ -1,42 +1,29 @@
 # Parth Amburle — Personal Portfolio
 
 > **AI & Machine Learning Engineer | C-DAC Bangalore PG-DAI | SIES GST AIML ('26)**  
-> Built with modern React 19, Lite Pink Aesthetic, and vinod.co architecture.
+> Built with React 19, TypeScript, and Vite.
 
 ---
 
-## 🌐 Public Live Link
+## Live Deployment
 
-Your portfolio is hosted for free on **GitHub Pages**:
-
-👉 **[https://parthamburle12345.github.io/portfolio/](https://parthamburle12345.github.io/portfolio/)**
-
----
-
-## ⚡ Overview
-
-- **Live URL**: [https://parthamburle12345.github.io/portfolio/](https://parthamburle12345.github.io/portfolio/)
-- **Theme**: Ambient Lite Pink (`#f472b6`) with Dark & Light theme toggling.
-- **Direct Email Dispatch**: Contact form sends inquiries directly to `parthamburle123@gmail.com`.
-- **Verified Hyperlinks**: Working LinkedIn, GitHub, and Email buttons across header, hero, contact panel, and footer.
-- **Deep-Dive Architecture**: Technical modal detailing problem statements, mathematical foundations, and pipeline steps for projects.
+- **Primary (Vercel)**: [https://parth-amburle-portfolio.vercel.app/](https://parth-amburle-portfolio.vercel.app/)
+- **Secondary (GitHub Pages)**: [https://parthamburle12345.github.io/portfolio/](https://parthamburle12345.github.io/portfolio/)
 
 ---
 
-## 🚀 How to Run Locally
+## Local Development
 
 ```bash
-cd d:\Engineering\portfolio
+npm install
 npm run dev
 # Running at: http://localhost:5173/
 ```
 
----
+## Production Build & Deploy
 
-## 📦 How to Redeploy After Changes
-
-Whenever you update your code or add new projects in the future:
+- **Vercel** automatically runs `npm run build` (`tsc && vite build`) and serves `dist/` with security headers and SPA rewrites configured in `vercel.json`.
+- **GitHub Pages** manual deploy:
 ```bash
 npm run deploy
 ```
-This automatically compiles your latest code and pushes it straight to **GitHub Pages**!

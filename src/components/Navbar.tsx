@@ -6,7 +6,7 @@ interface NavbarProps {
   onToggleTheme: () => void;
 }
 
-export const VinodNavbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
+export const Navbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -14,34 +14,40 @@ export const VinodNavbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => 
     const handleScroll = () => {
       setScrolled(window.scrollY > 30);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawerOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [drawerOpen]);
+
   const navLinks = [
-    { label: 'About', href: '#about' },
+    { label: '3D Lab', href: '#studio-lab' },
     { label: 'AI Focus', href: '#specialties' },
     { label: 'Skills', href: '#skills' },
     { label: 'Experience', href: '#experience' },
     { label: 'Projects', href: '#projects' },
     { label: 'Credentials', href: '#publications' },
-    { label: 'Contact', href: '#contact' },
   ];
 
   return (
     <>
       <header className={`navbar ${scrolled ? 'scrolled' : ''}`}>
         <div className="nav-container">
-          {/* Logo in vinod.co bracket style */}
-          <a href="#about" className="nav-logo">
-            <span className="logo-bracket">&lt;</span>
-            Parth
-            <span className="logo-dot">.ai</span>
-            <span className="logo-bracket">/&gt;</span>
+          <a href="#about" className="nav-logo" aria-label="Parth Amburle Home">
+            <span className="logo-mark" aria-hidden="true">◈</span>
+            <span>
+              Parth<span className="logo-dot">.ai</span>
+            </span>
           </a>
 
-          {/* Desktop Nav Links */}
-          <nav className="nav-links">
+          <nav className="nav-links" aria-label="Main Navigation">
             {navLinks.map((link) => (
               <a key={link.label} href={link.href} className="nav-link">
                 {link.label}
@@ -49,13 +55,13 @@ export const VinodNavbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => 
             ))}
           </nav>
 
-          {/* Action buttons (Theme Toggle, Social Links & Mobile menu) */}
           <div className="nav-actions">
             <a
               href={PERSONAL_INFO.github}
               target="_blank"
               rel="noopener noreferrer"
               className="icon-btn"
+              aria-label="GitHub Profile"
               title="GitHub Profile (parthamburle12345)"
             >
               <i className="fa-brands fa-github"></i>
@@ -66,17 +72,10 @@ export const VinodNavbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => 
               target="_blank"
               rel="noopener noreferrer"
               className="icon-btn"
+              aria-label="LinkedIn Profile"
               title="LinkedIn Profile (Parth Amburle)"
             >
               <i className="fa-brands fa-linkedin"></i>
-            </a>
-
-            <a
-              href={`mailto:${PERSONAL_INFO.email}`}
-              className="icon-btn"
-              title="Email (parthamburle123@gmail.com)"
-            >
-              <i className="fa-solid fa-envelope"></i>
             </a>
 
             <button
@@ -89,10 +88,15 @@ export const VinodNavbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => 
               <i className={`fa-solid ${theme === 'dark' ? 'fa-sun' : 'fa-moon'}`}></i>
             </button>
 
+            <a href="#contact" className="nav-cta-btn">
+              Get in Touch
+            </a>
+
             <button
               className="mobile-nav-toggle icon-btn"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open mobile menu"
+              aria-expanded={drawerOpen}
             >
               <i className="fa-solid fa-bars"></i>
             </button>
@@ -100,14 +104,24 @@ export const VinodNavbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => 
         </div>
       </header>
 
-      {/* Mobile Drawer Menu */}
-      <div className={`mobile-drawer ${drawerOpen ? 'open' : ''}`}>
+      {drawerOpen && (
+        <div
+          className="mobile-drawer-backdrop"
+          onClick={() => setDrawerOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <div
+        className={`mobile-drawer ${drawerOpen ? 'open' : ''}`}
+        aria-hidden={!drawerOpen}
+      >
         <div className="drawer-header">
           <div className="nav-logo">
-            <span className="logo-bracket">&lt;</span>
-            Parth
-            <span className="logo-dot">.ai</span>
-            <span className="logo-bracket">/&gt;</span>
+            <span className="logo-mark" aria-hidden="true">◈</span>
+            <span>
+              Parth<span className="logo-dot">.ai</span>
+            </span>
           </div>
           <button
             className="mobile-nav-toggle icon-btn"
@@ -118,7 +132,7 @@ export const VinodNavbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => 
           </button>
         </div>
 
-        <nav className="drawer-links">
+        <nav className="drawer-links" aria-label="Mobile Navigation">
           {navLinks.map((link) => (
             <a
               key={link.label}
@@ -129,6 +143,13 @@ export const VinodNavbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => 
               {link.label}
             </a>
           ))}
+          <a
+            href="#contact"
+            className="drawer-link"
+            onClick={() => setDrawerOpen(false)}
+          >
+            Contact
+          </a>
           <a
             href={PERSONAL_INFO.resumeUrl}
             target="_blank"
@@ -145,4 +166,3 @@ export const VinodNavbar: React.FC<NavbarProps> = ({ theme, onToggleTheme }) => 
     </>
   );
 };
-
