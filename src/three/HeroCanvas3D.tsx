@@ -94,42 +94,44 @@ export const HeroCanvas3D: React.FC<HeroCanvas3DProps> = ({ theme, stageFocus, w
     renderer.toneMappingExposure = 1.05;
     container.appendChild(renderer.domElement);
 
-    // Gallery Studio Lighting — focused strictly on left/right outer pedestals, leaving center calm
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+    // Gallery Studio Lighting — Marigold & Ice Silver spotlights on outer pedestals
+    const ambientLight = new THREE.AmbientLight(0xdde3e8, 0.5);
     scene.add(ambientLight);
 
-    const leftSpot = new THREE.SpotLight(0xf9a8d4, 34, 22, Math.PI / 5, 0.7, 1.4);
+    const leftSpot = new THREE.SpotLight(0xeaaa00, 36, 24, Math.PI / 5, 0.7, 1.4);
     leftSpot.position.set(-5.2, 6.5, 4.0);
     scene.add(leftSpot);
 
-    const rightSpot = new THREE.SpotLight(0xfde68a, 32, 22, Math.PI / 5, 0.7, 1.4);
+    const rightSpot = new THREE.SpotLight(0xdde3e8, 34, 24, Math.PI / 5, 0.7, 1.4);
     rightSpot.position.set(5.2, 6.5, 4.0);
     scene.add(rightSpot);
 
     const plinthMat = new THREE.MeshStandardMaterial({
-      color: 0x181614,
-      roughness: 0.78,
-      metalness: 0.16,
+      color: 0x260922,
+      roughness: 0.74,
+      metalness: 0.22,
     });
 
-    const accentGoldMat = new THREE.MeshStandardMaterial({
-      color: 0xd6b88d,
-      roughness: 0.28,
+    const accentMarigoldMat = new THREE.MeshStandardMaterial({
+      color: 0xeaaa00,
+      emissive: 0x784f00,
+      emissiveIntensity: 0.2,
+      roughness: 0.26,
       metalness: 0.85,
     });
 
-    const accentRoseMat = new THREE.MeshStandardMaterial({
-      color: 0xf472b6,
-      emissive: 0x831843,
-      emissiveIntensity: 0.35,
-      roughness: 0.24,
-      metalness: 0.65,
+    const accentAubergineMat = new THREE.MeshStandardMaterial({
+      color: 0x5c1953,
+      emissive: 0x3a0f34,
+      emissiveIntensity: 0.55,
+      roughness: 0.22,
+      metalness: 0.6,
     });
 
     const sculptureGroup = new THREE.Group();
     scene.add(sculptureGroup);
 
-    // LEFT OUTER MONOLITH PLINTH (x = -5.15 — frames hero text cleanly without overlapping center)
+    // LEFT OUTER MONOLITH PLINTH (x = -5.15 — Deep Aubergine monolith with Marigold edge rim)
     const leftPedestal = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.8, 2.2), plinthMat);
     leftPedestal.position.set(-5.15, -1.9, -0.9);
     leftPedestal.rotation.y = 0.28;
@@ -137,7 +139,7 @@ export const HeroCanvas3D: React.FC<HeroCanvas3DProps> = ({ theme, stageFocus, w
 
     const leftRim = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(2.21, 3.81, 2.21)),
-      new THREE.LineBasicMaterial({ color: 0xd6b88d, transparent: true, opacity: 0.18 })
+      new THREE.LineBasicMaterial({ color: 0xeaaa00, transparent: true, opacity: 0.25 })
     );
     leftRim.position.copy(leftPedestal.position);
     leftRim.rotation.copy(leftPedestal.rotation);
@@ -150,7 +152,7 @@ export const HeroCanvas3D: React.FC<HeroCanvas3DProps> = ({ theme, stageFocus, w
       roughness: 0.22,
       metalness: 0.15,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.92,
     });
     const hsiGroup = new THREE.Group();
     hsiGroup.position.set(-5.15, 0.95, -0.85);
@@ -161,16 +163,16 @@ export const HeroCanvas3D: React.FC<HeroCanvas3DProps> = ({ theme, stageFocus, w
 
     const hsiCage = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(1.58, 1.58, 1.58)),
-      new THREE.LineBasicMaterial({ color: 0xf9a8d4, transparent: true, opacity: 0.4 })
+      new THREE.LineBasicMaterial({ color: 0xdde3e8, transparent: true, opacity: 0.48 })
     );
     hsiGroup.add(hsiCage);
 
-    // RIGHT OUTER CYLINDRICAL PEDESTAL (x = +5.15 — balanced museum symmetry)
+    // RIGHT OUTER CYLINDRICAL PEDESTAL (x = +5.15 — Deep Aubergine cylinder with Marigold collar)
     const rightPedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.26, 1.32, 3.4, 48), plinthMat);
     rightPedestal.position.set(5.15, -2.05, -0.75);
     sculptureGroup.add(rightPedestal);
 
-    const rightCapRing = new THREE.Mesh(new THREE.TorusGeometry(1.26, 0.018, 16, 64), accentGoldMat);
+    const rightCapRing = new THREE.Mesh(new THREE.TorusGeometry(1.26, 0.018, 16, 64), accentMarigoldMat);
     rightCapRing.rotation.x = Math.PI / 2;
     rightCapRing.position.set(5.15, -0.35, -0.75);
     sculptureGroup.add(rightCapRing);
@@ -180,16 +182,16 @@ export const HeroCanvas3D: React.FC<HeroCanvas3DProps> = ({ theme, stageFocus, w
     agentGroup.position.set(5.15, 0.95, -0.75);
     sculptureGroup.add(agentGroup);
 
-    const agentCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 1), accentRoseMat);
+    const agentCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 1), accentAubergineMat);
     agentGroup.add(agentCore);
 
     const agentLattice = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(0.84, 1)),
-      new THREE.LineBasicMaterial({ color: 0xd6b88d, transparent: true, opacity: 0.42 })
+      new THREE.LineBasicMaterial({ color: 0xdde3e8, transparent: true, opacity: 0.45 })
     );
     agentGroup.add(agentLattice);
 
-    const gimbalRing = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.016, 16, 72), accentGoldMat);
+    const gimbalRing = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.016, 16, 72), accentMarigoldMat);
     gimbalRing.rotation.set(Math.PI / 3, 0.45, 0);
     agentGroup.add(gimbalRing);
 
@@ -197,20 +199,20 @@ export const HeroCanvas3D: React.FC<HeroCanvas3DProps> = ({ theme, stageFocus, w
     for (let i = 0; i < 4; i++) {
       const node = new THREE.Mesh(
         new THREE.SphereGeometry(0.085, 16, 16),
-        i % 2 === 0 ? accentGoldMat : accentRoseMat
+        i % 2 === 0 ? accentMarigoldMat : accentAubergineMat
       );
       agentNodes.push(node);
       agentGroup.add(node);
     }
 
-    // Subtle deep architectural horizon grid line (keeps center clear of overlapping rings)
-    const horizonGrid = new THREE.GridHelper(28, 28, 0x3b352f, 0x1c1917);
+    // Subtle deep architectural horizon grid line (keeps center clear)
+    const horizonGrid = new THREE.GridHelper(28, 28, 0x4e1646, 0x260922);
     horizonGrid.position.set(0, -3.7, -2.5);
     (horizonGrid.material as THREE.Material).transparent = true;
-    (horizonGrid.material as THREE.Material).opacity = 0.28;
+    (horizonGrid.material as THREE.Material).opacity = 0.34;
     sculptureGroup.add(horizonGrid);
 
-    // Sparse ambient depth motes (calm gallery atmosphere)
+    // Sparse ambient depth motes (Marigold & Ice Silver gallery atmosphere)
     const particleCount = 90;
     const positions = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
@@ -221,10 +223,10 @@ export const HeroCanvas3D: React.FC<HeroCanvas3DProps> = ({ theme, stageFocus, w
     const particleGeo = new THREE.BufferGeometry();
     particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const particleMat = new THREE.PointsMaterial({
-      color: 0xd6b88d,
-      size: 0.035,
+      color: 0xeaaa00,
+      size: 0.036,
       transparent: true,
-      opacity: 0.35,
+      opacity: 0.4,
     });
     const particles = new THREE.Points(particleGeo, particleMat);
     scene.add(particles);
@@ -296,14 +298,14 @@ export const HeroCanvas3D: React.FC<HeroCanvas3DProps> = ({ theme, stageFocus, w
       const t = reducedMotion ? 0 : clock.getElapsedTime();
 
       const isDark = themeRef.current === 'dark';
-      plinthMat.color.setHex(isDark ? 0x181614 : 0xe5dfd6);
-      ambientLight.intensity = isDark ? 0.45 : 0.9;
-      particleMat.color.setHex(isDark ? 0xd6b88d : 0xb48a5a);
+      plinthMat.color.setHex(isDark ? 0x260922 : 0xdde3e8);
+      ambientLight.intensity = isDark ? 0.5 : 0.92;
+      particleMat.color.setHex(isDark ? 0xeaaa00 : 0x3a0f34);
 
       const wf = wireframeRef.current;
       plinthMat.wireframe = wf;
-      accentGoldMat.wireframe = wf;
-      accentRoseMat.wireframe = wf;
+      accentMarigoldMat.wireframe = wf;
+      accentAubergineMat.wireframe = wf;
       hsiCubeMat.wireframe = wf;
 
       pointer.x += (pointer.targetX - pointer.x) * 0.045;

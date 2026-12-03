@@ -63,7 +63,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onShowToast }) =
         particleCount: 30,
         spread: 50,
         origin: { y: 0.7, x: 0.3 },
-        colors: ['#f472b6', '#d6b88d', '#ffffff']
+        colors: ['#EAAA00', '#DDE3E8', '#3A0F34']
       });
       if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
       copyTimerRef.current = window.setTimeout(() => setCopied(false), 2200);
@@ -160,7 +160,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onShowToast }) =
         particleCount: 45,
         spread: 60,
         origin: { y: 0.6, x: 0.5 },
-        colors: ['#f472b6', '#d6b88d', '#ffffff'],
+        colors: ['#EAAA00', '#DDE3E8', '#3A0F34'],
       });
       onShowToast(`Message sent successfully to ${PERSONAL_INFO.email}!`);
       setFormData({ name: '', email: '', subject: '', message: '' });
