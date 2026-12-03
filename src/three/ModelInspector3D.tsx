@@ -176,32 +176,30 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): { group
   const root = new THREE.Group();
   let updateFn: (t: number) => void = () => {};
 
-  const aubergineMat = new THREE.MeshPhysicalMaterial({
-    color: 0x6b1d60,
-    emissive: 0x3a0f34,
-    emissiveIntensity: 0.5,
+  const roseMat = new THREE.MeshPhysicalMaterial({
+    color: 0xf472b6,
+    emissive: 0x9d174d,
+    emissiveIntensity: 0.35,
     roughness: 0.22,
     metalness: 0.65,
     wireframe,
   });
 
-  const marigoldMat = new THREE.MeshStandardMaterial({
-    color: 0xeaaa00,
-    emissive: 0x6b4600,
-    emissiveIntensity: 0.18,
-    roughness: 0.26,
+  const goldMat = new THREE.MeshStandardMaterial({
+    color: 0xd6b88d,
+    roughness: 0.28,
     metalness: 0.85,
     wireframe,
   });
 
-  const iceSilverMat = new THREE.MeshPhysicalMaterial({
-    color: 0xdde3e8,
-    emissive: 0x475569,
-    emissiveIntensity: 0.18,
-    roughness: 0.18,
-    metalness: 0.3,
+  const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0x818cf8,
+    emissive: 0x312e81,
+    emissiveIntensity: 0.25,
+    roughness: 0.15,
+    metalness: 0.2,
     transparent: true,
-    opacity: 0.8,
+    opacity: 0.74,
     wireframe,
   });
 
@@ -223,7 +221,7 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): { group
 
     const cubeWireframe = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(1.78, 1.48, 1.78)),
-      new THREE.LineBasicMaterial({ color: 0xeaaa00, transparent: true, opacity: 0.65 })
+      new THREE.LineBasicMaterial({ color: 0xd6b88d, transparent: true, opacity: 0.6 })
     );
     cubeWireframe.position.copy(hsiCube.position);
     root.add(cubeWireframe);
@@ -246,13 +244,13 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): { group
     // 3. Laser Wavelength Scanner Plane sweeping along λ axis
     const scanPlane = new THREE.Mesh(
       new THREE.BoxGeometry(1.94, 0.025, 1.94),
-      new THREE.MeshBasicMaterial({ color: 0xdde3e8, transparent: true, opacity: 0.45, wireframe })
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, wireframe })
     );
     root.add(scanPlane);
 
     const scanRim = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(1.96, 0.03, 1.96)),
-      new THREE.LineBasicMaterial({ color: 0xeaaa00, transparent: true, opacity: 0.95 })
+      new THREE.LineBasicMaterial({ color: 0xf472b6, transparent: true, opacity: 0.9 })
     );
     root.add(scanRim);
 
@@ -261,6 +259,7 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): { group
     for (let i = 0; i <= 24; i++) {
       const u = i / 24;
       const y = 0.98 - u * 1.42;
+      // Vegetation/mineral reflectance profile (green peak + red-edge jump + water absorption dips)
       const reflectance =
         0.15 +
         0.22 * Math.exp(-Math.pow((u - 0.22) * 8, 2)) +
@@ -271,7 +270,7 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): { group
     const sigCurve = new THREE.CatmullRomCurve3(sigPoints);
     const sigTube = new THREE.Mesh(
       new THREE.TubeGeometry(sigCurve, 48, 0.026, 8, false),
-      new THREE.MeshBasicMaterial({ color: 0xeaaa00 })
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
     );
     root.add(sigTube);
 
@@ -289,8 +288,8 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): { group
     for (let i = 0; i < barCount; i++) {
       const angle = (i / barCount) * Math.PI * 2;
       const barMat = new THREE.MeshStandardMaterial({
-        color: i % 2 === 0 ? 0xeaaa00 : 0xdde3e8,
-        emissive: i % 2 === 0 ? 0x6b4600 : 0x3a0f34,
+        color: i % 2 === 0 ? 0xf472b6 : 0xd6b88d,
+        emissive: i % 2 === 0 ? 0x831843 : 0x78350f,
         emissiveIntensity: 0.4,
         roughness: 0.25,
         metalness: 0.6,
@@ -304,13 +303,13 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): { group
     }
 
     // Center Mastering Core
-    const masterCore = new THREE.Mesh(new THREE.SphereGeometry(0.38, 24, 24), aubergineMat);
+    const masterCore = new THREE.Mesh(new THREE.SphereGeometry(0.38, 24, 24), roseMat);
     root.add(masterCore);
 
     // 4 Synchronized Agent Nodes (Script -> Style -> Voice -> Audio Mix)
-    const agentColors = [0xdde3e8, 0x7c246f, 0xeaaa00, 0xf5b71a];
+    const agentColors = [0x38bdf8, 0xc084fc, 0xf472b6, 0xd6b88d];
     const outerRadius = 1.62;
-    const pipelineRing = new THREE.Mesh(new THREE.TorusGeometry(outerRadius, 0.018, 16, 96), marigoldMat);
+    const pipelineRing = new THREE.Mesh(new THREE.TorusGeometry(outerRadius, 0.018, 16, 96), goldMat);
     pipelineRing.rotation.x = Math.PI / 2;
     root.add(pipelineRing);
 
@@ -321,7 +320,7 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): { group
         new THREE.MeshStandardMaterial({
           color: hex,
           emissive: hex,
-          emissiveIntensity: 0.3,
+          emissiveIntensity: 0.35,
           roughness: 0.25,
           metalness: 0.7,
           wireframe,
@@ -332,7 +331,7 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): { group
     });
 
     // Traveling Audio/JSON Data Packet around Agent Ring
-    const packet = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), new THREE.MeshBasicMaterial({ color: 0xeaaa00 }));
+    const packet = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffffff }));
     root.add(packet);
 
     updateFn = (t: number) => {
@@ -350,10 +349,10 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): { group
     const resumeCard = new THREE.Mesh(
       new THREE.BoxGeometry(1.18, 1.56, 0.04),
       [
-        marigoldMat,
-        marigoldMat,
-        marigoldMat,
-        marigoldMat,
+        goldMat,
+        goldMat,
+        goldMat,
+        goldMat,
         new THREE.MeshStandardMaterial({ map: resumeTex, roughness: 0.4, wireframe }),
         new THREE.MeshStandardMaterial({ map: resumeTex, roughness: 0.4, wireframe }),
       ]
@@ -362,16 +361,16 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): { group
     root.add(resumeCard);
 
     // Dual-LLM Routing Rings (Gemini Flash Primary + Ollama Local Fallback)
-    const geminiRing = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.022, 16, 84), iceSilverMat);
+    const geminiRing = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.022, 16, 84), glassMat);
     geminiRing.rotation.set(Math.PI / 3.4, 0.3, 0);
     root.add(geminiRing);
 
-    const ollamaRing = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.02, 16, 84), marigoldMat);
+    const ollamaRing = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.02, 16, 84), goldMat);
     ollamaRing.rotation.set(-Math.PI / 3.2, -0.35, 0.2);
     root.add(ollamaRing);
 
     // 4 Graph Nodes (Gmail OAuth -> Fraud Screen -> Fit Score -> HITL Guard)
-    const nodeHexes = [0xdde3e8, 0xeaaa00, 0x6b1d60, 0x22c55e];
+    const nodeHexes = [0x38bdf8, 0xf59e0b, 0xf472b6, 0x22c55e];
     const nodes: THREE.Mesh[] = [];
     nodeHexes.forEach((hex, i) => {
       const angle = (i * Math.PI) / 2 + Math.PI / 4;
@@ -400,10 +399,10 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): { group
   } else if (modelId === 'pharmascheduler') {
     // 3D MULTI-REACTOR GANTT BATCH SCHEDULER
     const laneHeights = [0.65, 0.0, -0.65];
-    const trackMat = new THREE.MeshStandardMaterial({ color: 0x3a0f34, roughness: 0.6, metalness: 0.5, wireframe });
+    const trackMat = new THREE.MeshStandardMaterial({ color: 0x3b352f, roughness: 0.6, metalness: 0.5, wireframe });
 
     const animatedBlocks: Array<{ mesh: THREE.Mesh; baseX: number; speed: number; range: number }> = [];
-    const blockColors = [0xeaaa00, 0xdde3e8, 0x6b1d60, 0xf5b71a];
+    const blockColors = [0xf472b6, 0xd6b88d, 0x38bdf8, 0xc084fc];
 
     laneHeights.forEach((y, laneIdx) => {
       // Reactor rail bar
@@ -441,7 +440,7 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): { group
     // Outer Constraint Solver Frame
     const frame = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.BoxGeometry(3.05, 2.05, 0.72)),
-      new THREE.LineBasicMaterial({ color: 0xeaaa00, transparent: true, opacity: 0.5 })
+      new THREE.LineBasicMaterial({ color: 0xd6b88d, transparent: true, opacity: 0.45 })
     );
     root.add(frame);
 
@@ -451,7 +450,7 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): { group
       });
     };
   } else {
-    // AUTHENTIC 3D 4×4 2048 GAME BOARD WITH NUMBERED TILES (Ice Silver, Deep Aubergine & Marigold)
+    // AUTHENTIC 3D 4×4 2048 GAME BOARD WITH NUMBERED TILES
     const boardValues = [
       [2, 4, 16, 32],
       [8, 64, 128, 256],
@@ -459,28 +458,28 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): { group
       [2, 16, 64, 2048],
     ];
     const tileStyles: Record<number, { bg: string; fg: string }> = {
-      2: { bg: '#DDE3E8', fg: '#3A0F34' },
-      4: { bg: '#CBD5E1', fg: '#3A0F34' },
-      8: { bg: '#94A3B8', fg: '#1E081B' },
-      16: { bg: '#7A2D70', fg: '#DDE3E8' },
-      32: { bg: '#5C1B53', fg: '#DDE3E8' },
-      64: { bg: '#3A0F34', fg: '#EAAA00' },
-      128: { bg: '#C78F00', fg: '#260822' },
-      256: { bg: '#DAA000', fg: '#260822' },
-      512: { bg: '#EAAA00', fg: '#260822' },
-      1024: { bg: '#3A0F34', fg: '#DDE3E8' },
-      2048: { bg: '#EAAA00', fg: '#3A0F34' },
+      2: { bg: '#eee4da', fg: '#3f3a34' },
+      4: { bg: '#ede0c8', fg: '#3f3a34' },
+      8: { bg: '#f2b179', fg: '#ffffff' },
+      16: { bg: '#f59563', fg: '#ffffff' },
+      32: { bg: '#f67c5f', fg: '#ffffff' },
+      64: { bg: '#f65e3b', fg: '#ffffff' },
+      128: { bg: '#edcf72', fg: '#ffffff' },
+      256: { bg: '#edcc61', fg: '#ffffff' },
+      512: { bg: '#d6b88d', fg: '#1c1917' },
+      1024: { bg: '#e879f9', fg: '#ffffff' },
+      2048: { bg: '#f472b6', fg: '#ffffff' },
     };
 
     const boardTray = new THREE.Mesh(
       new THREE.BoxGeometry(2.45, 0.14, 2.45),
-      new THREE.MeshStandardMaterial({ color: 0x260922, roughness: 0.5, metalness: 0.4, wireframe })
+      new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.5, metalness: 0.4, wireframe })
     );
     boardTray.position.y = -0.35;
     root.add(boardTray);
 
     let peakTile: THREE.Mesh | null = null;
-    const sideMat = new THREE.MeshStandardMaterial({ color: 0x3a0f34, roughness: 0.4, metalness: 0.5, wireframe });
+    const sideMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.4, metalness: 0.5, wireframe });
 
     for (let row = 0; row < 4; row++) {
       for (let col = 0; col < 4; col++) {
@@ -572,20 +571,20 @@ export const ModelInspector3D: React.FC<ModelInspector3DProps> = ({
     const ambient = new THREE.AmbientLight(0xffffff, 0.9);
     scene.add(ambient);
 
-    const spot = new THREE.SpotLight(0xdde3e8, 30, 22, Math.PI / 4, 0.5, 1.3);
+    const spot = new THREE.SpotLight(0xfff1e6, 30, 22, Math.PI / 4, 0.5, 1.3);
     spot.position.set(3.5, 5.8, 4.8);
     scene.add(spot);
 
-    const marigoldGlow = new THREE.PointLight(0xeaaa00, 12, 14, 1.5);
-    marigoldGlow.position.set(-3.2, -1.2, 2.8);
-    scene.add(marigoldGlow);
+    const roseGlow = new THREE.PointLight(0xf472b6, 10, 12, 1.5);
+    roseGlow.position.set(-3.2, -1.2, 2.8);
+    scene.add(roseGlow);
 
     const { group: modelGroup, rig } = buildProjectModel(modelId, wireframe);
     scene.add(modelGroup);
 
     const floorRing = new THREE.Mesh(
       new THREE.RingGeometry(1.58, 1.63, 64),
-      new THREE.MeshBasicMaterial({ color: 0xeaaa00, side: THREE.DoubleSide, transparent: true, opacity: 0.35 })
+      new THREE.MeshBasicMaterial({ color: 0xd6b88d, side: THREE.DoubleSide, transparent: true, opacity: 0.3 })
     );
     floorRing.rotation.x = Math.PI / 2;
     floorRing.position.y = -1.28;

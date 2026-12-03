@@ -199,7 +199,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
             style={{
               padding: '14px 18px',
               borderRadius: 'var(--border-radius-md)',
-              border: '1px solid rgba(234, 170, 0, 0.35)',
+              border: '1px solid rgba(244, 114, 182, 0.3)',
               backgroundColor: 'var(--accent-glow)',
             }}
           >

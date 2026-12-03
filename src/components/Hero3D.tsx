@@ -35,7 +35,6 @@ export const Hero3D: React.FC<Hero3DProps> = ({ theme, onSelectProject }) => {
           />
         </Suspense>
 
-        <div className="hero-fluted-grid" aria-hidden="true" />
         <div className="hero-stage-vignette" aria-hidden="true" />
 
         {/* Editorial Centered Headline Overlay (Squarespace Studio Composition) */}
