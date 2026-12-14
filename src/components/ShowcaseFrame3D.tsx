@@ -23,6 +23,10 @@ const VIEWPORT_TELEMETRY: Record<ProjectModelId, { hint: string; badge: string }
     hint: 'LangGraph State DAG · Gemini ↔ Ollama Dual-LLM + MiKTeX PDF',
     badge: 'HITL Pipeline',
   },
+  'ajit-biryani': {
+    hint: 'Live Token Queue · Received → Preparing → Ready → Served',
+    badge: 'Kitchen Token Display',
+  },
   'pharmascheduler': {
     hint: '3 Parallel Reactor Lanes · Conflict-Free Batch Gantt Matrix',
     badge: 'Batch Optimizer',
@@ -46,6 +50,7 @@ export const ShowcaseFrame3D: React.FC<ShowcaseFrame3DProps> = ({ theme, onSelec
     'siglip-lpformer': 'SigLIP-LPFormer',
     'ai-creative-director': 'AI Creative Director',
     'resume-builder-agent': 'AI Recruitment Agent',
+    'ajit-biryani': 'Ajit Biryani',
     'pharmascheduler': 'PharmaScheduler',
     'systems-2048': '2048 Engine',
   };

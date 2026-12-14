@@ -147,6 +147,59 @@ function createResumeSheetTexture(): THREE.CanvasTexture {
 }
 
 /**
+ * Generates a crisp Digital Kitchen Token Display CanvasTexture for Hotel Ajit & Biryani House.
+ */
+function createBiryaniTokenTexture(tokenLabel: string, statusText: string, subtitle: string, accent: string): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 320;
+  canvas.height = 220;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    // Rich dark display background
+    ctx.fillStyle = '#18130f';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Outer saffron/gold border
+    ctx.strokeStyle = '#d6b88d';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(8, 8, canvas.width - 16, canvas.height - 16);
+
+    // Top accent bar
+    ctx.fillStyle = accent;
+    ctx.fillRect(10, 10, canvas.width - 20, 34);
+    ctx.fillStyle = '#111827';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('HOTEL AJIT & BIRYANI HOUSE', canvas.width / 2, 27);
+
+    // Main token text
+    ctx.fillStyle = '#faf8f5';
+    ctx.font = 'bold 36px sans-serif';
+    ctx.fillText(tokenLabel, canvas.width / 2, 92);
+
+    // Subtitle
+    ctx.fillStyle = '#d6b88d';
+    ctx.font = '13px sans-serif';
+    ctx.fillText(subtitle, canvas.width / 2, 128);
+
+    // Divider
+    ctx.fillStyle = 'rgba(214, 184, 141, 0.35)';
+    ctx.fillRect(36, 148, canvas.width - 72, 2);
+
+    // Status pill
+    ctx.fillStyle = accent;
+    ctx.fillRect(68, 162, canvas.width - 136, 32);
+    ctx.fillStyle = '#111827';
+    ctx.font = 'bold 14px sans-serif';
+    ctx.fillText(statusText, canvas.width / 2, 178);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
  * Generates an authentic numbered 2048 tile texture.
  */
 function create2048TileTexture(value: number, bg: string, fg: string): THREE.CanvasTexture {
@@ -395,6 +448,120 @@ function buildProjectModel(modelId: ProjectModelId, wireframe: boolean): { group
       nodes.forEach((n, idx) => {
         n.rotation.y = t + idx;
       });
+    };
+  } else if (modelId === 'ajit-biryani') {
+    // DIGITAL KITCHEN TOKEN & LIVE ORDER QUEUE DISPLAY
+    const mainTokenTex = createBiryaniTokenTexture(
+      'TOKEN #042',
+      'STATUS: PREPARING',
+      'Karanjade, Panvel  •  5% GST  •  UPI/Cash',
+      '#f59e0b'
+    );
+    const tokenDisplay = new THREE.Mesh(
+      new THREE.BoxGeometry(1.78, 1.24, 0.06),
+      [
+        goldMat,
+        goldMat,
+        goldMat,
+        goldMat,
+        new THREE.MeshStandardMaterial({ map: mainTokenTex, roughness: 0.32, wireframe }),
+        new THREE.MeshStandardMaterial({ map: mainTokenTex, roughness: 0.32, wireframe }),
+      ]
+    );
+    tokenDisplay.position.set(0, 0.12, 0.24);
+    root.add(tokenDisplay);
+
+    // Floating stack of pending queue cards behind the main token display
+    const queueSpecs = [
+      { token: 'TOKEN #043', status: 'RECEIVED', sub: 'Live Queue  •  EN / MR', accent: '#38bdf8', z: -0.22, y: 0.04, x: 0.14 },
+      { token: 'TOKEN #044', status: 'RECEIVED', sub: 'Live Queue  •  Dine-In', accent: '#a855f7', z: -0.52, y: -0.06, x: -0.12 },
+      { token: 'TOKEN #045', status: 'QUEUED', sub: 'Live Queue  •  Takeaway', accent: '#22c55e', z: -0.82, y: -0.16, x: 0.1 },
+    ];
+    const queueCards: Array<{ mesh: THREE.Mesh; baseY: number; baseX: number; phase: number }> = [];
+    queueSpecs.forEach((spec, idx) => {
+      const qTex = createBiryaniTokenTexture(spec.token, `STATUS: ${spec.status}`, spec.sub, spec.accent);
+      const qMat = new THREE.MeshStandardMaterial({
+        map: qTex,
+        roughness: 0.38,
+        transparent: true,
+        opacity: 0.9 - idx * 0.12,
+        wireframe,
+      });
+      const qCard = new THREE.Mesh(
+        new THREE.BoxGeometry(1.48, 1.02, 0.035),
+        [goldMat, goldMat, goldMat, goldMat, qMat, qMat]
+      );
+      qCard.position.set(spec.x, spec.y, spec.z);
+      root.add(qCard);
+      queueCards.push({ mesh: qCard, baseY: spec.y, baseX: spec.x, phase: idx * 1.15 });
+    });
+
+    // Progress ring with orbiting order pulse
+    const queueRingRadius = 1.68;
+    const queueRing = new THREE.Mesh(
+      new THREE.TorusGeometry(queueRingRadius, 0.02, 16, 96),
+      goldMat
+    );
+    queueRing.rotation.x = Math.PI / 2;
+    queueRing.position.y = -0.68;
+    root.add(queueRing);
+
+    // 4 animated status beacon nodes: Received -> Preparing -> Ready -> Served
+    const stageColors = [0x38bdf8, 0xf59e0b, 0x22c55e, 0xf472b6];
+    const stageBeacons: THREE.Mesh[] = [];
+    stageColors.forEach((hex, idx) => {
+      const angle = (idx * Math.PI) / 2 + Math.PI / 4;
+      const beacon = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.16, 0),
+        new THREE.MeshStandardMaterial({
+          color: hex,
+          emissive: hex,
+          emissiveIntensity: 0.45,
+          roughness: 0.22,
+          metalness: 0.65,
+          wireframe,
+        })
+      );
+      beacon.position.set(
+        Math.cos(angle) * queueRingRadius,
+        -0.68,
+        Math.sin(angle) * queueRingRadius
+      );
+      stageBeacons.push(beacon);
+      root.add(beacon);
+    });
+
+    // Orbiting order pulse traveling around the 4-stage progress ring
+    const orderPulse = new THREE.Mesh(
+      new THREE.SphereGeometry(0.095, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xfff7ed })
+    );
+    root.add(orderPulse);
+
+    updateFn = (t: number) => {
+      tokenDisplay.position.y = 0.12 + Math.sin(t * 1.5) * 0.05;
+      tokenDisplay.rotation.y = Math.sin(t * 0.8) * 0.08;
+
+      queueCards.forEach((card) => {
+        card.mesh.position.y = card.baseY + Math.sin(t * 1.3 + card.phase) * 0.045;
+        card.mesh.position.x = card.baseX + Math.cos(t * 0.9 + card.phase) * 0.03;
+      });
+
+      const activeStage = Math.floor(t * 1.2) % stageBeacons.length;
+      stageBeacons.forEach((beacon, idx) => {
+        const isCurrent = idx === activeStage;
+        const scale = isCurrent ? 1.25 + Math.sin(t * 6) * 0.1 : 0.92;
+        beacon.scale.setScalar(scale);
+        beacon.position.y = -0.68 + (isCurrent ? 0.14 : Math.sin(t * 2 + idx) * 0.04);
+        beacon.rotation.y = t * 1.4 + idx;
+      });
+
+      const pAngle = t * 1.45;
+      orderPulse.position.set(
+        Math.cos(pAngle) * queueRingRadius,
+        -0.68 + Math.sin(t * 4) * 0.03,
+        Math.sin(pAngle) * queueRingRadius
+      );
     };
   } else if (modelId === 'pharmascheduler') {
     // 3D MULTI-REACTOR GANTT BATCH SCHEDULER

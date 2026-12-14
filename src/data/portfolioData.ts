@@ -2,6 +2,7 @@ export type ProjectModelId =
   | 'siglip-lpformer'
   | 'ai-creative-director'
   | 'resume-builder-agent'
+  | 'ajit-biryani'
   | 'pharmascheduler'
   | 'systems-2048';
 
@@ -127,7 +128,7 @@ export const PROJECTS: Project[] = [
     highlightMetric: "Zero-Cost Local Multi-Agent Architecture with HITL Guardrails",
     description: "An autonomous multi-agent recruitment intelligence platform that extracts job descriptions via encrypted Gmail OAuth, screens recruiter fraud, scores candidate-job fit, generates ATS-compliant LaTeX resumes/cover letters via MiKTeX, and automates WhatsApp interview reminders.",
     tags: ["LangGraph", "FastAPI", "React", "PostgreSQL", "Redis", "Ollama", "Gemini API", "MiKTeX pdflatex", "WhatsApp Cloud API"],
-    githubUrl: "https://github.com/parthamburle12345",
+    githubUrl: "https://github.com/parthamburle12345/personal-ai-recruitment-agent",
     architecture: {
       overview: "Job hunting typically requires manually sifting through hundreds of emails, matching qualifications, and tailoring resumes to ATS keywords. This system operates as a local-first autonomous agent running on a dual-LLM fallback routing topology (Gemini Flash -> Local Ollama Qwen 2.5) with PostgreSQL state persistence, Redis message caching, and MiKTeX document compilation.",
       keyInnovations: [
@@ -145,6 +146,37 @@ export const PROJECTS: Project[] = [
         "Dynamic ATS LaTeX Resume & Cover Letter Customization",
         "Local MiKTeX PDF Compilation & Dual-LLM Routing",
         "HITL Approval Queue & WhatsApp Reminder Dispatch"
+      ]
+    }
+  },
+  {
+    id: "ajit-biryani",
+    title: "Hotel Ajit & Biryani House — Digital Ordering & Token System",
+    tagline: "Bilingual English/Marathi mobile-first restaurant ordering web app with live digital queue tokens and staff manager portal",
+    category: "systems",
+    categoryLabel: "Full-Stack Product & Automation",
+    highlightMetric: "Live Frontend & Backend API Deployed on Vercel",
+    description: "A bilingual (English/Marathi) mobile-first ordering web app for Hotel Ajit & Biryani House (Karanjade, Panvel) featuring a digital queue token workflow (Received → Preparing → Ready → Served), live order tracking by token or phone number, Cash/UPI checkout with 5% GST billing, and a dedicated staff manager portal.",
+    tags: ["Bilingual EN/MR", "Digital Token Queue", "Cash/UPI + 5% GST", "Live Order Tracking", "Staff Portal", "Vercel"],
+    githubUrl: "https://github.com/parthamburle12345/ajitbiryani",
+    liveUrl: "https://ajit-biryani-house.vercel.app/",
+    architecture: {
+      overview: "Built to streamline counter and phone ordering for Hotel Ajit & Biryani House in Karanjade, Panvel, the platform pairs a live customer web app (ajit-biryani-house.vercel.app) with a live backend API (ajit-biryani-backend.vercel.app) and a dedicated staff manager portal (manager.html) to manage orders end to end.",
+      keyInnovations: [
+        "Bilingual Mobile-First Ordering & Quick Search: Supports instant switching between English and Marathi with quick dish search, localStorage order-again history, and a loyalty progress bar.",
+        "Digital Queue Token System & Live Tracking: Advances orders through Received → Preparing → Ready → Served with real-time order lookup by token number or phone number.",
+        "Checkout, Billing & Enquiries: Handles Cash/UPI checkout with automatic 5% GST billing, one-tap WhatsApp/Call actions, a bulk catering enquiry form, and a multi-platform reviews showcase.",
+        "Staff Manager Portal (manager.html): Gives restaurant staff a centralized interface connected to the live backend API (https://ajit-biryani-backend.vercel.app/) to monitor incoming orders and advance token statuses."
+      ],
+      technicalStack: ["HTML / CSS / JavaScript", "localStorage Order History", "REST Backend API", "Staff Manager Portal (manager.html)", "WhatsApp / Call Deep Links", "Vercel Hosting"],
+      benchmarkOrImpact: "Live production system serving customer ordering, GST billing, catering enquiries, and token-based kitchen queue tracking across desktop and mobile.",
+      flow: [
+        "Bilingual Menu Browse & Quick Dish Search (EN/MR)",
+        "Cart Assembly with Loyalty Progress & Order-Again History",
+        "Cash/UPI Checkout with 5% GST Bill Generation",
+        "Live Backend API Order Creation (ajit-biryani-backend.vercel.app)",
+        "Digital Token Queue (Received → Preparing → Ready → Served)",
+        "Customer Live Tracking & Staff Manager Portal Updates"
       ]
     }
   },

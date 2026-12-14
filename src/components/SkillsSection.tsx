@@ -98,12 +98,6 @@ export const SkillsSection: React.FC = () => {
       gfgUrl: 'https://www.geeksforgeeks.org/python-programming-language/',
     },
     {
-      name: 'TypeScript',
-      icon: 'fa-brands fa-js',
-      category: 'languages',
-      gfgUrl: 'https://www.geeksforgeeks.org/typescript/typescript-tutorial/',
-    },
-    {
       name: 'Java',
       icon: 'fa-brands fa-java',
       category: 'languages',
@@ -115,12 +109,6 @@ export const SkillsSection: React.FC = () => {
       category: 'languages',
       gfgUrl: 'https://www.geeksforgeeks.org/c-plus-plus/',
     },
-    {
-      name: 'SQL',
-      icon: 'fa-solid fa-database',
-      category: 'languages',
-      gfgUrl: 'https://www.geeksforgeeks.org/sql-tutorial/',
-    },
 
     {
       name: 'FastAPI',
@@ -128,25 +116,7 @@ export const SkillsSection: React.FC = () => {
       category: 'backend',
       gfgUrl: 'https://www.geeksforgeeks.org/fastapi-tutorial/',
     },
-    {
-      name: 'Django',
-      icon: 'fa-solid fa-cube',
-      category: 'backend',
-      gfgUrl: 'https://www.geeksforgeeks.org/django-basics/',
-    },
-    {
-      name: 'PostgreSQL & Redis',
-      icon: 'fa-solid fa-database',
-      category: 'backend',
-      gfgUrl: 'https://www.geeksforgeeks.org/postgresql-tutorial/',
-    },
 
-    {
-      name: 'Three.js & WebGL',
-      icon: 'fa-solid fa-cube',
-      category: 'tools',
-      gfgUrl: 'https://www.geeksforgeeks.org/three-js-javascript-3d-library/',
-    },
     {
       name: 'Git & GitHub',
       icon: 'fa-brands fa-github',
@@ -158,12 +128,6 @@ export const SkillsSection: React.FC = () => {
       icon: 'fa-solid fa-laptop-code',
       category: 'tools',
       gfgUrl: 'https://www.geeksforgeeks.org/google-colab/',
-    },
-    {
-      name: 'Tkinter GUI',
-      icon: 'fa-solid fa-window-maximize',
-      category: 'tools',
-      gfgUrl: 'https://www.geeksforgeeks.org/python-tkinter-tutorial/',
     },
   ];
 
