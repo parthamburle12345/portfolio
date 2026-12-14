@@ -51,7 +51,7 @@ export const PERSONAL_INFO = {
   shortName: "Parth Amburle",
   role: "AI/ML Engineer & Systems Builder",
   location: "Bangalore & Mumbai, India",
-  email: "parthamburle123@gmail.com",
+  email: "parthamburle12345@gmail.com",
   phone: "+91-9930310987",
   github: "https://github.com/parthamburle12345",
   linkedin: "https://www.linkedin.com/in/parth-amburle-44295331b",
