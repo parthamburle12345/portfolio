@@ -8,7 +8,8 @@ interface ContactSectionProps {
 
 const COOLDOWN_MS = 10_000;
 const COOLDOWN_STORAGE_KEY = 'portfolio_contact_last_sent';
-const REQUEST_TIMEOUT_MS = 10_000;
+const REQUEST_TIMEOUT_MS = 15_000;
+const WEB3FORMS_ACCESS_KEY = 'f27b4a54-3eaf-499d-9783-57d79478ebcf';
 
 function stripControlChars(value: string, allowNewlines = false): string {
   return Array.from(value)
@@ -119,7 +120,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onShowToast }) =
     const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
-      const res = await fetch(`https://formsubmit.co/ajax/${PERSONAL_INFO.email}`, {
+      const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -127,18 +128,19 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onShowToast }) =
         },
         signal: controller.signal,
         body: JSON.stringify({
-          Name: sanitizedName,
-          Email: trimmedEmail,
-          Subject: sanitizedSubject,
-          Message: sanitizedMessage,
-          _subject: `Portfolio Inquiry from ${sanitizedName}`,
-          _template: 'table',
-          _honey: '',
+          access_key: WEB3FORMS_ACCESS_KEY,
+          name: sanitizedName,
+          email: trimmedEmail,
+          subject: `Portfolio Inquiry: ${sanitizedSubject}`,
+          from_name: sanitizedName,
+          replyto: trimmedEmail,
+          message: sanitizedMessage,
+          botcheck: false,
         }),
       });
 
       const payload = (await res.json().catch(() => null)) as { success?: boolean | string; message?: string } | null;
-      const apiRejected = payload && (payload.success === false || payload.success === 'false');
+      const apiRejected = !payload || payload.success === false || payload.success === 'false';
 
       if (!res.ok || apiRejected) {
         throw new Error(payload?.message || 'Direct mail relay rejected the request.');
